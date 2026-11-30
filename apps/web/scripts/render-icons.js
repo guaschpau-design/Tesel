@@ -44,7 +44,7 @@ const icons = [
   { file: 'icon-512.png', size: 512, scale: 0.86, radius: 0 },
   { file: 'maskable-512.png', size: 512, scale: 0.78, radius: 0 },
   { file: 'apple-touch-icon.png', size: 180, scale: 0.86, radius: 0 },
-  { file: 'favicon-64.png', size: 64, scale: 1, radius: 12 },
+  { file: 'favicon-96.png', size: 96, scale: 1, radius: 18 },
 ];
 
 // Android's launcher icons at each screen density, by its pixels per dp: 48 dp square and round

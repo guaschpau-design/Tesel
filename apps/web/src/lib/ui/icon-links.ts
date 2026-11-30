@@ -13,7 +13,7 @@ export const PAGES_WITH_ICONS = [
 ] as const;
 
 const ICON_LINK =
-  /(href="[^"]*icons\/(?:favicon\.svg|favicon-64\.png|apple-touch-icon\.png))(?:\?v=[0-9a-f]+)?"/g;
+  /(href="[^"]*icons\/(?:favicon\.svg|favicon-96\.png|apple-touch-icon\.png))(?:\?v=[0-9a-f]+)?"/g;
 
 /** A short fingerprint of the favicon's text (FNV-1a): not security, just change detection. */
 export function iconVersion(favicon: string): string {
@@ -34,7 +34,7 @@ export function stampIconLinks(html: string, version: string): string {
 export function iconLinks(html: string): string[] {
   return [
     ...html.matchAll(
-      /href="([^"]*icons\/(?:favicon\.svg|favicon-64\.png|apple-touch-icon\.png)[^"]*)"/g,
+      /href="([^"]*icons\/(?:favicon\.svg|favicon-96\.png|apple-touch-icon\.png)[^"]*)"/g,
     ),
   ].map((match) => match[1] ?? '');
 }

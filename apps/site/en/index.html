@@ -6,11 +6,11 @@
     <title>Tesel · Resilient situational awareness for teams</title>
     <meta
       name="description"
-      content="Tesel puts on one map, on every team member's phone, where everyone is, what is happening and who is taking care of what. If coverage is lost, it keeps working over its own network of nodes. Free, no sign-up, encrypted."
+      content="Free app for teams in the field: a shared map, chat, tasks and SOS on every phone. Without coverage, it keeps working over MeshCore or Meshtastic LoRa nodes."
     />
     <meta name="theme-color" content="#18191b" />
     <link rel="icon" href="../app/icons/favicon.svg?v=7377e256" type="image/svg+xml" />
-    <link rel="icon" href="../app/icons/favicon-64.png?v=7377e256" type="image/png" sizes="64x64" />
+    <link rel="icon" href="../app/icons/favicon-96.png?v=7377e256" type="image/png" sizes="96x96" />
     <link rel="apple-touch-icon" href="../app/icons/apple-touch-icon.png?v=7377e256" />
     <link rel="canonical" href="https://tesel.eu/en/" />
     <link rel="alternate" hreflang="es" href="https://tesel.eu/" />
@@ -37,10 +37,46 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "Tesel",
-        "url": "https://tesel.eu/",
-        "inLanguage": "en"
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://tesel.eu/#website",
+            "name": "Tesel",
+            "alternateName": "Tesel.eu",
+            "url": "https://tesel.eu/",
+            "inLanguage": ["es", "en"],
+            "publisher": { "@id": "https://tesel.eu/#organization" }
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://tesel.eu/#organization",
+            "name": "Tesel",
+            "url": "https://tesel.eu/",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://tesel.eu/app/icons/icon-512.png",
+              "width": 512,
+              "height": 512
+            },
+            "sameAs": ["https://github.com/guaschpau-design/Tesel"]
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "https://tesel.eu/#app",
+            "name": "Tesel",
+            "url": "https://tesel.eu/app/",
+            "description": "A shared map, chat, tasks and SOS for teams in the field. Over the internet or, without coverage, over LoRa nodes (MeshCore or Meshtastic). Free, no sign-up, end-to-end encrypted.",
+            "inLanguage": "en",
+            "applicationCategory": "CommunicationApplication",
+            "operatingSystem": "Android, iOS, Windows, macOS, Linux",
+            "browserRequirements": "Requires a modern web browser",
+            "screenshot": "https://tesel.eu/img/app-phone-en.jpg",
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+            "license": "https://github.com/guaschpau-design/Tesel/blob/main/LICENSE",
+            "publisher": { "@id": "https://tesel.eu/#organization" }
+          }
+        ]
       }
     </script>
     <link rel="stylesheet" href="../styles.css" />

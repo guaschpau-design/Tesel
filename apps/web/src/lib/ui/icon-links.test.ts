@@ -19,9 +19,9 @@ describe('icon links', () => {
 
   it('replace an old version and add one where there was none', () => {
     const html =
-      '<link href="icons/favicon.svg?v=0badcafe" /><link href="../icons/favicon-64.png" />';
+      '<link href="icons/favicon.svg?v=0badcafe" /><link href="../icons/favicon-96.png" />';
     expect(stampIconLinks(html, '12345678')).toBe(
-      '<link href="icons/favicon.svg?v=12345678" /><link href="../icons/favicon-64.png?v=12345678" />',
+      '<link href="icons/favicon.svg?v=12345678" /><link href="../icons/favicon-96.png?v=12345678" />',
     );
   });
 

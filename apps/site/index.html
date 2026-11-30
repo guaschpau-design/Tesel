@@ -6,13 +6,13 @@
     <title>Tesel · Consciencia situacional resiliente para equipos</title>
     <meta
       name="description"
-      content="Tesel reúne en un mismo mapa, en el móvil de todo el equipo, dónde está cada uno, qué está pasando y quién se ocupa de qué. Si se pierde la cobertura, sigue funcionando por su propia red de nodos. Gratuita, sin registro y cifrada."
+      content="App gratuita para equipos sobre el terreno: mapa compartido, chat, tareas y SOS en el móvil. Sin cobertura, sigue por nodos LoRa MeshCore o Meshtastic."
     />
     <!-- Proves to Google Search Console that the project owns the site (ADR-0094). -->
     <meta name="google-site-verification" content="fNH5dLDZrbQVVV_fkWFmdEVKhsDNSeNqKIOMZBFmgzA" />
     <meta name="theme-color" content="#18191b" />
     <link rel="icon" href="app/icons/favicon.svg?v=7377e256" type="image/svg+xml" />
-    <link rel="icon" href="app/icons/favicon-64.png?v=7377e256" type="image/png" sizes="64x64" />
+    <link rel="icon" href="app/icons/favicon-96.png?v=7377e256" type="image/png" sizes="96x96" />
     <link rel="apple-touch-icon" href="app/icons/apple-touch-icon.png?v=7377e256" />
     <link rel="canonical" href="https://tesel.eu/" />
     <link rel="alternate" hreflang="es" href="https://tesel.eu/" />
@@ -39,10 +39,46 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "Tesel",
-        "url": "https://tesel.eu/",
-        "inLanguage": "es"
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://tesel.eu/#website",
+            "name": "Tesel",
+            "alternateName": "Tesel.eu",
+            "url": "https://tesel.eu/",
+            "inLanguage": ["es", "en"],
+            "publisher": { "@id": "https://tesel.eu/#organization" }
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://tesel.eu/#organization",
+            "name": "Tesel",
+            "url": "https://tesel.eu/",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://tesel.eu/app/icons/icon-512.png",
+              "width": 512,
+              "height": 512
+            },
+            "sameAs": ["https://github.com/guaschpau-design/Tesel"]
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "https://tesel.eu/#app",
+            "name": "Tesel",
+            "url": "https://tesel.eu/app/",
+            "description": "Mapa común, chat, tareas y SOS para equipos sobre el terreno. Con internet o, sin cobertura, por nodos LoRa (MeshCore o Meshtastic). Gratuita, sin registro y cifrada de extremo a extremo.",
+            "inLanguage": "es",
+            "applicationCategory": "CommunicationApplication",
+            "operatingSystem": "Android, iOS, Windows, macOS, Linux",
+            "browserRequirements": "Requires a modern web browser",
+            "screenshot": "https://tesel.eu/img/app-phone.jpg",
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+            "license": "https://github.com/guaschpau-design/Tesel/blob/main/LICENSE",
+            "publisher": { "@id": "https://tesel.eu/#organization" }
+          }
+        ]
       }
     </script>
     <link rel="stylesheet" href="styles.css" />

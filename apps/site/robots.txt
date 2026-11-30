@@ -1,6 +1,8 @@
 # The landing page, in both languages, is for search engines; the app, its maps and the relay
-# are not pages to find.
+# are not pages to find. The icons are open: search engines show the favicon next to the site's
+# results only when they may fetch it (ADR-0167).
 User-agent: *
+Allow: /app/icons/
 Disallow: /app/
 Disallow: /maps/
 Disallow: /v1/
