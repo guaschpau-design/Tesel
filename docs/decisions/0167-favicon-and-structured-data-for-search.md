@@ -17,8 +17,8 @@ Other businesses are called Tesel too, so the site has to tell search engines pl
 
 - `robots.txt` allows `/app/icons/` and still keeps crawlers out of the rest of the app.
 - The PNG favicon is 96 pixels (`favicon-96.png`, in place of `favicon-64.png`), rendered by `render-icons.js` like the other icons; every page links it.
-- Each home page's search description (`<meta name="description">`) is under 160 characters and names what people search for: an app for teams, the shared map, chat, tasks and SOS, and the LoRa nodes it works with without coverage (MeshCore, Meshtastic). The Open Graph description, which chats and social networks show in full, keeps the longer text.
-- Each home page's structured data is a graph of three: the `WebSite` (name Tesel, alternate name Tesel.eu), the `Organization` behind it with its logo (`icon-512.png`) and its repository, and the `WebApplication`: free, in the browser on any system, a communication app, under the EUPL.
+- Each home page's search description (`<meta name="description">`) is under 160 characters and names what people search for: a free app for teams, the shared map, chat, tasks and SOS, and that it keeps working without coverage over its own network of nodes. It names no brand of node firmware. The Open Graph description, which chats and social networks show in full, keeps the longer text.
+- Each home page's structured data is a graph of three: the `WebSite` (name Tesel, alternate name Tesel.eu), the `Organization` behind it with its logo (`icon-512.png`), and the `WebApplication`: free, in the browser on any system, a communication app. None of it links to the source code.
 - The words on the page itself do not change: they are the owner's.
 
 ## Consequences
