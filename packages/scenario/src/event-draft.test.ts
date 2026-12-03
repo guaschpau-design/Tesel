@@ -165,6 +165,23 @@ describe('performing a scenario', () => {
     });
   });
 
+  it('calls the roll, and each answer names the call', async () => {
+    const called: Scenario = {
+      ...SCENARIO,
+      steps: [
+        { at: 1, by: 'Ana', action: { type: 'roll-call', id: 'all-well' } },
+        { at: 2, by: 'Luis', action: { type: 'ack', of: 'all-well' } },
+      ],
+    };
+    const sent = await perform(called);
+    const call = sent.find((event) => event.type === 'roll-call');
+    expect(call).toMatchObject({ origin: ANA, text: '' });
+    expect(sent.find((event) => event.type === 'ack')).toMatchObject({
+      origin: LUIS,
+      target: { origin: ANA, seq: call?.seq },
+    });
+  });
+
   it('refuses a name nobody has', async () => {
     const stray: Scenario = {
       ...SCENARIO,

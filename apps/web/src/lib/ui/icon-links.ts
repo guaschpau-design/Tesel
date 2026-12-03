@@ -6,6 +6,7 @@
 /** Pages that link the icons, from the repository root: the app's and the site's. */
 export const PAGES_WITH_ICONS = [
   'apps/web/index.html',
+  'apps/web/simulador/index.html',
   'apps/site/index.html',
   'apps/site/en/index.html',
   'apps/site/legal/index.html',

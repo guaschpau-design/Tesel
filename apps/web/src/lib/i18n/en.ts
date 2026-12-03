@@ -924,6 +924,15 @@ export const en = {
   aboutOfflineAreas: 'What downloaded maps are for',
   aboutDownloadAlso: 'Which areas they cover',
   thirdPartyLicences: 'Third-party licences',
+  simulation: 'Simulation',
+  simulationPreparing: 'Getting the simulation ready…',
+  simulationFailed: 'The simulation could not start. Reload the page.',
+  simulationMoments: 'Moments',
+  simulationNetwork: 'Mobile network',
+  simulationNetworkDown: 'No mobile network',
+  simulationPause: 'Pause',
+  simulationResume: 'Resume',
+  simulationNext: 'Next',
 } as const;
 
 /**

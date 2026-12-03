@@ -77,8 +77,9 @@ export class GroupFeed {
 
   /**
    * Loads the group's log, announces this member if needed and connects to the server. Loading
-   * forgets what the log holds and the state has outlived, as after any batch (ADR-0055). Tests
-   * pass `createSocket` to stand in for the relay.
+   * forgets what the log holds and the state has outlived, as after any batch (ADR-0055). Tests,
+   * and a world that stands in for the real one (stand-in.ts), pass `createSocket` in place of the
+   * link to the relay.
    */
   static async open(
     db: AppDb,

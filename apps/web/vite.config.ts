@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { defineConfig, type Plugin } from 'vite';
@@ -50,6 +51,12 @@ export default defineConfig({
     // MapLibre's chunk is about 1 MB on its own, by design; anything else that big is news.
     chunkSizeWarningLimit: 1100,
     rolldownOptions: {
+      // Two pages: the app, and the presentation simulator, which mounts the app on a simulated
+      // world (src/simulation, ADR-0169) and is served beside it, at simulador/.
+      input: {
+        app: fileURLToPath(new URL('index.html', import.meta.url)),
+        simulador: fileURLToPath(new URL('simulador/index.html', import.meta.url)),
+      },
       output: {
         // MapLibre, about half the app, in a file of its own: a release of the app leaves its name
         // unchanged, so browsers and the service worker keep the copy they have (ADR-0053).
@@ -106,7 +113,9 @@ export default defineConfig({
         navigateFallback: 'index.html',
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         // Icons are linked with ?v= so browsers fetch new ones; the cache serves them all the same.
-        ignoreURLParametersMatching: [/^utm_/, /^fbclid$/, /^v$/],
+        // The simulator's page reads its show, moment and language from its address
+        // (src/simulation/main.ts): with them too, it is the cached page, not the app's.
+        ignoreURLParametersMatching: [/^utm_/, /^fbclid$/, /^v$/, /^show$/, /^momento$/, /^lang$/],
         // A tap on an alarm notification brings the app to the front.
         importScripts: ['notification-click.js'],
       },

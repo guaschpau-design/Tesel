@@ -8,6 +8,7 @@ import { BleClient } from '@capacitor-community/bluetooth-le';
 import { detectLocale, translator, type Locale } from '../i18n/index.ts';
 import { deviceLocation } from '../position/device-location.svelte.ts';
 import { radio } from '../radio/radio.svelte.ts';
+import { standIn } from '../stand-in.ts';
 import { keepRunningWhile } from './keep-running.svelte.ts';
 import { NativeBluetooth } from './native-bluetooth.ts';
 import { NativeGeolocation } from './native-geolocation.ts';
@@ -27,11 +28,6 @@ export async function installAndroid(): Promise<void> {
     () => ({ located: deviceLocation.inUse, linked: radio.linked }),
     () => translator(appLocale()),
   );
-}
-
-/** Puts `value` where the web app looks for a browser API. */
-function standIn(target: object, name: string, value: unknown): void {
-  Object.defineProperty(target, name, { value, configurable: true });
 }
 
 /** The language the app shows (App.svelte sets it on the page), or the phone's. */

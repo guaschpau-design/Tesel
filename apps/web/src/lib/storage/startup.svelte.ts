@@ -48,10 +48,16 @@ export class Startup {
     buildings: serverArchiveUrl('buildings'),
     'aid-points': serverArchiveUrl('aid-points'),
   });
+  /** The app's database by name: the usual one, unless a world stands in (stand-in.ts). */
+  readonly #database: string | undefined;
   /** Whether this window must not stop now (`hold`). */
   #holding = false;
   /** Databases a newer window waits for, handed over once nothing holds this window. */
   #handOver: (() => void)[] = [];
+
+  constructor(database?: string) {
+    this.#database = database;
+  }
 
   /**
    * Says whether this window must not stop now: an own SOS is open or a radio is linked. A newer
@@ -108,7 +114,7 @@ export class Startup {
     }, failed);
     const server = defaultServerUrl();
     let stopWaitingForTap: (() => void) | undefined;
-    openAppDb(undefined, versionChange('app'))
+    openAppDb(this.#database, versionChange('app'))
       .then(async (database) => {
         opened('app');
         this.db = database;

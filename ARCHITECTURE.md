@@ -40,12 +40,14 @@ A group shares a map. Every change to that map — a position, a chat line, a ma
 | `packages/radio`      | The contract between the app and a radio (`RadioLink`), and what every kind of radio shares: picking one over Web Bluetooth, pairing, the connection keeper, time on air | Anything else in the repo; the UI                    |
 | `packages/meshcore`   | Talking to a MeshCore companion radio: connect, configure channel, send and receive datagrams                                                                            | `packages/core`, the UI                              |
 | `packages/meshtastic` | Talking to a Meshtastic radio, with a protobuf codec of its own (ADR-0098): connect, configure channel, send and receive packets, the nodes it hears                     | `packages/core`, the UI, Meshtastic's GPL libraries  |
-| `packages/scenario`   | Staged operations as data, planned into the events their members send                                                                                                    | The DOM, Node APIs, any transport                    |
+| `packages/scenario`   | Staged operations as data, planned into the events their members send; the network of streets simulated members keep to                                                  | The DOM, Node APIs, any transport                    |
 | `apps/web`            | UI, map; each group's event log, outbox and sync cursors in IndexedDB; the group feed, which ties the log to the relay and the radio                                     | Server code                                          |
 | `apps/server`         | Storing and relaying encrypted envelopes; serving the landing page and the web app (ADR-0017)                                                                            | Plaintext event contents (it can never decrypt them) |
 | `apps/mobile`         | The Android app: the web app built for it, in a Capacitor project, and what Android does natively for it (ADR-0124)                                                      | Code of its own the web app could hold               |
 | `apps/site`           | The landing page at tesel.eu: static HTML and CSS, Spanish and English                                                                                                   | Any build step or third-party request                |
 | `tools/simulator`     | Scenarios played by simulated devices through the relay, for demos, load tests and screenshots                                                                           | The apps: it reaches them only through the protocol  |
+
+The web app has a second page, the **presentation simulator** (`apps/web/src/simulation`, served at `/app/simulador/` and linked from nowhere): the same `App`, mounted on a world that exists only in the page, in place of the group's server, the device's node and its GPS (`lib/stand-in.ts`). A show's members send real events through that world, over a simulated network that the presenter cuts and brings back ([ADR-0169](docs/decisions/0169-the-presentation-simulator.md)).
 
 The dependency direction is strictly downwards in the diagram. `protocol` and `core` are pure TypeScript with no I/O, so they run unchanged in the browser, in Node and in tests. This is what keeps the hard parts testable.
 
@@ -247,7 +249,7 @@ Two more base maps cover Spain, Portugal and southern France, from open national
 ## 9. Repository layout
 
 ```
-apps/web/            PWA: UI, map, event log and outbox, transport wiring
+apps/web/            PWA: UI, map, event log and outbox, transport wiring; the presentation simulator
 apps/server/         Relay and storage server, serves site and app
 apps/site/           Landing page (static)
 brand/               Logo and mark (SVG) and the script that builds them
@@ -256,7 +258,7 @@ packages/core/       Reducer, LoRa scheduler with its bridge rules (pure TS)
 packages/radio/      The radio contract and what every kind of radio shares
 packages/meshcore/   MeshCore radio adapter
 packages/meshtastic/ Meshtastic radio adapter
-packages/scenario/   Staged operations as data and their plan (pure TS), for the simulator
+packages/scenario/   Staged operations as data, their plan and the streets to walk (pure TS)
 tools/simulator/     Scenarios played by simulated devices: demos, load tests, screenshots
 docs/                Briefing, protocol spec, decisions
 deploy/              VPS installer and configuration, GitHub Pages redirect
