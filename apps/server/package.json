@@ -23,7 +23,7 @@
     "fastify": "^5.12.7",
     "pbf": "^5.1.2",
     "pmtiles": "^4.5.0",
-    "ws": "^8.22.0"
+    "ws": "^8.23.1"
   },
   "devDependencies": {
     "@mapbox/point-geometry": "^1.1.0",

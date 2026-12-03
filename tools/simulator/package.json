@@ -16,7 +16,7 @@
   "dependencies": {
     "@tesel/protocol": "workspace:*",
     "@tesel/scenario": "workspace:*",
-    "ws": "^8.22.0"
+    "ws": "^8.23.1"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",
