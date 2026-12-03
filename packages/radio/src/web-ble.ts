@@ -1,8 +1,8 @@
 // What every kind of radio shares over Web Bluetooth (Chrome and Edge; Bluefy on the iPhone):
-// the part of the API Tesel uses, picking a radio of any kind Tesel speaks, in one list or one
-// kind at a time (ADR-0168), pairing, time limits that turn a silent radio into a failure the user
-// is told about (ADR-0090), and a link's hold on its radio's Bluetooth connection, which the
-// browser shares between every link made to it.
+// the part of the API Tesel uses, picking a radio of any kind Tesel speaks, from a list of radios
+// or, in Bluefy, of every device nearby (ADR-0168), pairing, time limits that turn a silent radio
+// into a failure the user is told about (ADR-0090), and a link's hold on its radio's Bluetooth
+// connection, which the browser shares between every link made to it.
 
 import { RadioError } from './radio-link.ts';
 import { within } from './time-limit.ts';
@@ -36,7 +36,11 @@ export interface BleDevice {
 }
 
 interface Bluetooth {
-  requestDevice(options: { filters: { services: string[] }[] }): Promise<BleDevice>;
+  requestDevice(
+    options:
+      | { readonly filters: { services: string[] }[] }
+      | { readonly acceptAllDevices: true; readonly optionalServices: string[] },
+  ): Promise<BleDevice>;
 }
 
 /** The hold on each device made last: the only one that may disconnect it. */
@@ -72,33 +76,25 @@ const PAIRING_MS = 60_000;
  */
 const OPEN_MS = 120_000;
 
-/** How the picker lists the radios, and what it tells of lists closed without a pick. */
-export interface PickerLists<Service extends string> {
-  /**
-   * One kind of radio, one service, per list: Bluefy, the browser with Bluetooth on the iPhone,
-   * lists only the kind it is asked for first (ADR-0168). Each list closed without a pick opens
-   * the next; the last one closed is the picker closed.
-   */
-  readonly onePerKind: boolean;
-  /** Called with the service of each list closed without a pick, before the next opens. */
-  readonly closed?: (service: Service) => void;
-}
-
 /**
- * Shows the browser's Bluetooth picker with the radios that offer one of `services`, all in one
- * list or one kind after another, and says which one the picked radio offers, with the new link's
- * hold on it. The browser does not say which filter a device matched, so the radio is connected
- * to look. A list the browser opens only on a tap fails with `needs-tap`.
+ * Shows the browser's Bluetooth picker with the radios that offer one of `services`, and says
+ * which one the picked radio offers, with the new link's hold on it. The browser does not say
+ * which filter a device matched, so the radio is connected to look.
+ *
+ * With `everyDevice`, the picker lists every Bluetooth device nearby, and a device that offers
+ * none of `services` fails with `not-a-radio` once picked: Bluefy, the browser with Bluetooth on
+ * the iPhone, lists only the devices that match the first of several filters (ADR-0168).
  */
 export async function pickRadio<Service extends string>(
   services: readonly Service[],
-  lists: PickerLists<Service> = { onePerKind: false },
+  everyDevice = false,
 ): Promise<{ readonly hold: BleHold; readonly service: Service }> {
-  const device = lists.onePerKind
-    ? await requestInTurn(services, lists.closed)
-    : await bluetooth().requestDevice({
-        filters: services.map((service) => ({ services: [service] })),
-      });
+  const { bluetooth } = navigator as Navigator & { readonly bluetooth: Bluetooth };
+  const device = await bluetooth.requestDevice(
+    everyDevice
+      ? { acceptAllDevices: true, optionalServices: [...services] }
+      : { filters: services.map((service) => ({ services: [service] })) },
+  );
   const hold = new BleHold(device);
   const server = await connectGatt(hold);
   for (const service of services) {
@@ -111,35 +107,7 @@ export async function pickRadio<Service extends string>(
     }
   }
   hold.disconnect();
-  throw new RadioError('refused', 'the radio offers no service Tesel speaks');
-}
-
-function bluetooth(): Bluetooth {
-  return (navigator as Navigator & { readonly bluetooth: Bluetooth }).bluetooth;
-}
-
-/** A list of radios of each kind in turn, until one is picked; the last one closed is final. */
-async function requestInTurn<Service extends string>(
-  services: readonly Service[],
-  closed: ((service: Service) => void) | undefined,
-): Promise<BleDevice> {
-  for (const [index, service] of services.entries()) {
-    try {
-      return await bluetooth().requestDevice({ filters: [{ services: [service] }] });
-    } catch (error) {
-      const last = index === services.length - 1;
-      // Closed without a pick: the next kind's list, unless there is none.
-      if (error instanceof DOMException && error.name === 'NotFoundError') {
-        closed?.(service);
-        if (last) throw error;
-        continue;
-      }
-      // The first list opened, so Bluetooth works: a later one wants a tap of its own.
-      if (index > 0) throw new RadioError('needs-tap', 'the next list of radios needs a tap');
-      throw error;
-    }
-  }
-  throw new DOMException('no kind of radio to list', 'NotFoundError');
+  throw new RadioError('not-a-radio', 'the device offers no service Tesel speaks');
 }
 
 /** Connects to the device's Bluetooth services, or gives up after a while. */

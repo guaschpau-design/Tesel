@@ -11,7 +11,7 @@ export type RadioProblem =
   | 'no-answer'
   | 'not-paired'
   | 'other-window'
-  | 'search-again'
+  | 'not-a-radio'
   | 'failed';
 
 export function problemOf(error: unknown): RadioProblem {
@@ -19,7 +19,7 @@ export function problemOf(error: unknown): RadioProblem {
     if (error.code === 'no-free-channel') return 'no-free-channel';
     if (error.code === 'timeout') return 'no-answer';
     if (error.code === 'not-paired') return 'not-paired';
-    if (error.code === 'needs-tap') return 'search-again';
+    if (error.code === 'not-a-radio') return 'not-a-radio';
   }
   return 'failed';
 }
@@ -38,8 +38,8 @@ export function problemMessage(problem: RadioProblem, family: RadioFamily | null
       return 'radioNotPaired';
     case 'other-window':
       return 'radioOtherWindow';
-    case 'search-again':
-      return 'radioSearchAgain';
+    case 'not-a-radio':
+      return 'radioNotARadio';
     case 'failed':
       return 'radioFailed';
   }

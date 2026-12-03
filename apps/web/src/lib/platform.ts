@@ -10,7 +10,7 @@ export const IN_ANDROID_APP = import.meta.env.VITE_TARGET === 'android';
 
 /**
  * An iPhone or an iPad, whatever the browser: every browser there is Safari underneath, and the
- * one with Bluetooth, Bluefy, lists one kind of radio at a time (ADR-0168). An iPad asking for
+ * one with Bluetooth, Bluefy, lists only the radios of the first kind it is asked for (ADR-0168). An iPad asking for
  * desktop sites says it is a Mac, one with a touch screen.
  */
 export const APPLE_HANDHELD =

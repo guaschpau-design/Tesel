@@ -12,7 +12,7 @@ import type { AppDb } from '../storage/app-db.ts';
 import type { GroupFeed } from '../sync/group-feed.svelte.ts';
 import { sosNewsIn, type SosElsewhere } from './heard-elsewhere.ts';
 import { freeLeftChannels, noteLeftChannel } from './left-channels.ts';
-import { radioPicker } from './radio-families.ts';
+import { pickedRadioLink } from './radio-families.ts';
 import { RadioFrames } from './radio-frames.ts';
 import { RadioIntake } from './radio-intake.ts';
 import { claimRadio, type RadioRelease } from './radio-lock.ts';
@@ -64,7 +64,7 @@ export class RadioSession {
   #sosListeners: readonly ((call: SosElsewhere) => void)[] = [];
 
   constructor(
-    makeLink: () => Promise<RadioLink> = radioPicker(),
+    makeLink: () => Promise<RadioLink> = pickedRadioLink,
     random = Math.random,
     claim = claimRadio,
   ) {

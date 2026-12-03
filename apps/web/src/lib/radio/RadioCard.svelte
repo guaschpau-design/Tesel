@@ -20,7 +20,7 @@
   let { t, groupName }: Props = $props();
 
   const supported = isWebBluetoothAvailable();
-  /** On an iPhone or an iPad, the radios come in a list per kind (ADR-0168). */
+  /** On an iPhone or an iPad, the list shows every device nearby (ADR-0168). */
   const connectHint = $derived(
     APPLE_HANDHELD
       ? `${t('radioConnectHint')} ${t('radioConnectHintApple')}`

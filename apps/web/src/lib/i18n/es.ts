@@ -685,8 +685,8 @@ export const es: Messages = {
   radioFailed:
     'No se pudo conectar con el nodo. Comprueba que está encendido y cerca, y que ninguna otra app lo está usando.',
   radioNotPaired: 'Este dispositivo aún no está emparejado con el nodo. Hazlo una sola vez:',
-  radioSearchAgain:
-    '¿No estaba tu nodo en esa lista? Pulsa «Conectar nodo» otra vez para ver el resto de nodos.',
+  radioNotARadio:
+    'Ese dispositivo no es un nodo. Pulsa «Conectar nodo» otra vez y elige el tuyo: su nombre suele llevar las 4 últimas cifras que tiene escritas detrás.',
   radioOtherWindow:
     'Otra ventana de Tesel está usando un nodo. Úsalo allí, o desconéctalo allí para usar uno aquí.',
   radioPairStep1:
@@ -696,7 +696,7 @@ export const es: Messages = {
   radioConnectHint:
     'Si te pide un PIN, es el que muestra la pantalla del nodo o, si no tiene, el de fábrica: 123456. ¿No aparece tu nodo? Apágalo y vuelve a encenderlo.',
   radioConnectHintApple:
-    'En iPhone y iPad los nodos salen en dos listas: si el tuyo no está en la primera, ciérrala y saldrá la otra.',
+    'En iPhone y iPad la lista muestra todos los dispositivos Bluetooth cercanos: elige tu nodo.',
   chatGroup: 'Grupo',
   tasks: 'Tareas',
   tasksForYou: 'Tareas: {count} para ti',
