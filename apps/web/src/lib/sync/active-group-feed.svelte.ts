@@ -10,6 +10,7 @@ import type { AppDb } from '../storage/app-db.ts';
 import { storageRefusals } from '../storage/storage-space.svelte.ts';
 import { notices } from '../ui/notices.svelte.ts';
 import { GroupFeed } from './group-feed.svelte.ts';
+import type { SocketLike } from './relay-types.ts';
 
 /** What opening a group waits for, as starting up provides it (storage/startup.svelte.ts). */
 interface Started {
@@ -18,10 +19,14 @@ interface Started {
   readonly sharing: PositionSharing | undefined;
 }
 
-/** Opens the active group's feed, and again whenever the group or this device's identity change. */
+/**
+ * Opens the active group's feed, and again whenever the group or this device's identity change.
+ * `relaySocket` stands in for the link to the group's server, where a world does (stand-in.ts).
+ */
 export function useActiveGroupFeed(
   startup: Started,
   t: () => Translate,
+  relaySocket?: (url: string) => SocketLike,
 ): { readonly feed: GroupFeed | undefined } {
   let feed: GroupFeed | undefined = $state.raw();
   /** Bumped to open the group again after opening it failed. */
@@ -47,7 +52,7 @@ export function useActiveGroupFeed(
     let opened: GroupFeed | undefined;
     let failure: number | undefined;
     let cancelled = false;
-    GroupFeed.open(database, group, identity).then(
+    GroupFeed.open(database, group, identity, relaySocket).then(
       (created) => {
         if (cancelled) {
           created.close();

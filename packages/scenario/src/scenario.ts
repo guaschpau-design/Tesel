@@ -99,6 +99,8 @@ export type ScenarioAction =
       readonly resources: readonly Resource[];
       readonly note: string;
     }
+  /** Asks every member to say they are well; each answers with an `ack` of it (protocol §3.12). */
+  | { readonly type: 'roll-call'; readonly id: string }
   /** One strip of the sweep of an area, which the scenario names by its `id` (protocol §3.13). */
   | {
       readonly type: 'sweep';
@@ -160,7 +162,7 @@ export interface PlanOptions {
 }
 
 /** Walking pace, in metres per second. */
-const WALKING_SPEED = 1.2;
+export const WALKING_SPEED = 1.2;
 
 /**
  * Every event of the scenario in time order. Members announce themselves first, positions follow
@@ -225,7 +227,7 @@ export function motionAt(
 }
 
 /** The point `meters` along a route from its start; its end, past it. */
-function pointAlong(route: readonly LatLon[], meters: number): LatLon {
+export function pointAlong(route: readonly LatLon[], meters: number): LatLon {
   const first = route[0];
   if (first === undefined) throw new Error('a route with no points');
   let left = meters;

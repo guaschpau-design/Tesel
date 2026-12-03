@@ -8,6 +8,10 @@ Built and used as **0.1.0-beta**, with the number of each build: the settings sh
 
 The first version: a shared map for a group, over the internet and over MeshCore or Meshtastic LoRa radios, with the web app as the only client ([ADR-0016](docs/decisions/0016-web-app-and-native-shells.md)).
 
+### Presentation simulator
+
+- A simulator for presentations, at `/app/simulador/` (and `tesel.eu/simulador/`), linked from nowhere: the app itself on a simulated world, with a town's team of twelve, a group's server and a node that exist only in the page. A show is told in six moments the presenter moves through; the mobile network can be cut and brought back with a switch, and the app goes on over the mesh as it would. The first show is an orange warning for rain in Torredembarra, in Spanish and English. Nothing of it touches the groups of the device it runs on ([ADR-0169](docs/decisions/0169-the-presentation-simulator.md)).
+
 ### Map
 
 - OpenStreetMap vector base map, installable as an app and usable offline.

@@ -169,6 +169,9 @@ function eventDraft(action: PlannedAction, actor: Actor, named: Named, cast: Cas
         resources: action.resources,
         note: action.note,
       });
+    case 'roll-call':
+      // The usual question, which each receiver words in its own language.
+      return (header) => ({ ...header, type: 'roll-call', text: '' });
     case 'sweep': {
       const area = ref(action.area);
       return (header) => ({

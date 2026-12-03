@@ -1,5 +1,7 @@
 # Simulator
 
+Not the presentation simulator, which is a page of the web app and needs no server ([`apps/web/src/simulation`](../../apps/web/src/simulation/README.md), ADR-0169). This one plays on a real group, through its real server.
+
 Plays a staged operation on a Tesel group: each member of the scenario is a simulated device with its own identity and its own connection to the relay, so the server treats it exactly like a phone (protocol §8). Events are real, encrypted with the group's secret.
 
 It serves three purposes:

@@ -927,4 +927,13 @@ export const es: Messages = {
   aboutOfflineAreas: 'Para qué sirven los mapas descargados',
   aboutDownloadAlso: 'Qué zonas abarcan',
   thirdPartyLicences: 'Licencias de terceros',
+  simulation: 'Simulación',
+  simulationPreparing: 'Preparando la simulación…',
+  simulationFailed: 'La simulación no ha podido empezar. Recarga la página.',
+  simulationMoments: 'Momentos',
+  simulationNetwork: 'Red móvil',
+  simulationNetworkDown: 'Sin red móvil',
+  simulationPause: 'Pausa',
+  simulationResume: 'Seguir',
+  simulationNext: 'Siguiente',
 };

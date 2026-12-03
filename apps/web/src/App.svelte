@@ -1,9 +1,10 @@
 <!-- The app's shell: the top bar, the map with the group's workspace and the device's panels on it,
-     and the dialogs of the first launch, invitations, updates and a failed start. -->
+     and the dialogs of the first launch, invitations, updates and a failed start. Mounted with a
+     `world`, it runs on that in place of the real one (lib/stand-in.ts). -->
 <script lang="ts">
   import type { Invitation, ProtocolError, Result } from '@tesel/protocol';
   import type { Map as MapLibreMap } from 'maplibre-gl';
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
 
   import { connection, watchConnection } from './lib/links/connection.svelte.ts';
   import type { JoinOutcome } from './lib/groups/group.ts';
@@ -27,6 +28,7 @@
   import StartupProblem from './lib/ui/StartupProblem.svelte';
   import { radio } from './lib/radio/radio.svelte.ts';
   import { terrain } from './lib/terrain/terrain.svelte.ts';
+  import type { StandInWorld } from './lib/stand-in.ts';
   import { Startup } from './lib/storage/startup.svelte.ts';
   import { useActiveGroupFeed } from './lib/sync/active-group-feed.svelte.ts';
   import { closePanel, openPanel } from './lib/ui/panels.svelte.ts';
@@ -37,6 +39,12 @@
   import MapWorkspace from './lib/workspace/MapWorkspace.svelte';
   import TopBar from './lib/workspace/TopBar.svelte';
 
+  let { world: mountedOn }: { world?: StandInWorld } = $props();
+  // The world the app is mounted on is the one it lives in: it is read once.
+  const world = untrack(() => mountedOn);
+  // Before the radio is asked for anything: the links are the world's, where there is one.
+  if (world) radio.takeLinksFrom(world.radioLink);
+
   // Read an invitation link before anything else, then remove the secret from the address bar
   // and the history (ADR-0012). This runs before the map takes over the URL fragment.
   const fromAddress = invitationInAddress(window.location, import.meta.env.BASE_URL);
@@ -46,7 +54,7 @@
   );
 
   /** The databases and what waits for them, each as it opens. */
-  const startup = new Startup();
+  const startup = new Startup(world?.database);
   // The look, light or dark, from the first frame: this device's until the preferences are read.
   const stopFollowingLook = appearance.follow(() => startup.preferences?.theme.value ?? 'auto');
   // Bearings as chosen in Settings, or in degrees from true north until the preferences are read.
@@ -101,7 +109,7 @@
     map = instance;
   }
 
-  const active = useActiveGroupFeed(startup, () => t);
+  const active = useActiveGroupFeed(startup, () => t, world?.relaySocket);
   const feed = $derived(active.feed);
 
   /** How this device reaches its group now (lib/links). */
@@ -285,7 +293,8 @@
     /* minmax(0, …) lets the bar shrink to the screen; long group names are cut, not overflowed. */
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr;
-    height: 100dvh;
+    /* The whole screen, unless the page that mounts the app leaves it less (src/simulation). */
+    height: var(--app-height, 100dvh);
   }
 
   /* A size container: menus and panels on the map measure themselves against it (cqh). */

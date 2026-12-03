@@ -43,7 +43,7 @@ export class RadioSession {
   lastSnr: number | null = $state(null);
 
   /** Asks the user to pick a radio and makes the link to it. */
-  readonly #makeLink: () => Promise<RadioLink>;
+  #makeLink: () => Promise<RadioLink>;
   /** The link to the radio picked last; a new one is made for each radio picked. */
   #link: RadioLink | null = null;
   /** Stops following the link, once it is replaced. */
@@ -115,6 +115,14 @@ export class RadioSession {
       }),
     ];
     return link;
+  }
+
+  /**
+   * Takes its links from `makeLink` instead of asking the user to pick a radio: the links of a
+   * world that stands in for the real one (stand-in.ts).
+   */
+  takeLinksFrom(makeLink: () => Promise<RadioLink>): void {
+    this.#makeLink = makeLink;
   }
 
   /** Where other groups' events, and the channels of groups left, are kept. */
