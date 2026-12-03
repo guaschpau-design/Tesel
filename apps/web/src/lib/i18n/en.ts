@@ -682,6 +682,8 @@ export const en = {
   radioFailed:
     'Could not connect to the node. Check that it is on and nearby, and that no other app is using it.',
   radioNotPaired: 'This device is not paired with the node yet. Do it once:',
+  radioSearchAgain:
+    'Was your node not in that list? Tap “Connect node” again to see the other nodes.',
   radioOtherWindow:
     'Another window of Tesel is using a node. Use it there, or disconnect it there to use one here.',
   radioPairStep1:
@@ -690,6 +692,8 @@ export const en = {
   radioPairStep3: 'Come back here and tap “Connect node”.',
   radioConnectHint:
     'If it asks for a PIN, it is the one on the node’s screen or, if it has none, 123456 from the factory. Node not listed? Turn it off and on again.',
+  radioConnectHintApple:
+    'On an iPhone or an iPad, nodes come in two lists: if yours is not in the first, close it and the other one opens.',
   chatGroup: 'Group',
   tasks: 'Tasks',
   tasksForYou: 'Tasks: {count} for you',

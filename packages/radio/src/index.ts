@@ -27,4 +27,5 @@ export {
   type BleCharacteristic,
   type BleDevice,
   type BleServer,
+  type PickerLists,
 } from './web-ble.ts';

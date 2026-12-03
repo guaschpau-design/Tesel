@@ -195,6 +195,8 @@ The first version: a shared map for a group, over the internet and over MeshCore
 
 - Whoever coordinates is told when a member reaches the place of their task, or the end of its route, by radio too; the member's card says how much they have left of each task and how long it takes, and what whoever coordinates is told is also a phone notification while the app is not on screen ([ADR-0166](docs/decisions/0166-task-reached-and-time-left.md)).
 
+- On an iPhone or an iPad, in Bluefy, Meshtastic radios such as the SenseCAP MeshTracker X1 can be paired: the radios come in a list per kind, the next when one is closed without a pick, the kind picked last first ([ADR-0168](docs/decisions/0168-radios-one-kind-at-a-time-on-the-iphone.md)).
+
 ### Known limits
 
 - Phones must keep the app open to share their position: no background position until the Android and iOS apps (ADR-0016). Alarm notifications reach a phone with the app in the background where the browser allows it.

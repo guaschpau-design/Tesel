@@ -6,6 +6,7 @@
   import type { MessageKey, Translate } from '../i18n/index.ts';
   import ChannelCard from '../links/ChannelCard.svelte';
   import type { Link } from '../links/links.ts';
+  import { APPLE_HANDHELD } from '../platform.ts';
   import Explained from '../ui/Explained.svelte';
   import { problemMessage } from './radio-problem.ts';
   import { radio } from './radio.svelte.ts';
@@ -19,6 +20,12 @@
   let { t, groupName }: Props = $props();
 
   const supported = isWebBluetoothAvailable();
+  /** On an iPhone or an iPad, the radios come in a list per kind (ADR-0168). */
+  const connectHint = $derived(
+    APPLE_HANDHELD
+      ? `${t('radioConnectHint')} ${t('radioConnectHintApple')}`
+      : t('radioConnectHint'),
+  );
 
   const FAMILIES: Readonly<Record<RadioFamily, MessageKey>> = {
     meshcore: 'radioMeshcore',
@@ -60,7 +67,7 @@
     </ol>
   {/if}
   {#if supported && radio.state === 'disconnected'}
-    <Explained label={t('aboutRadioConnect')} text={t('radioConnectHint')}>
+    <Explained label={t('aboutRadioConnect')} text={connectHint}>
       <button class="primary" onclick={() => radio.connect()}>{t('radioConnect')}</button>
     </Explained>
   {:else if supported}

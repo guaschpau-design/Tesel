@@ -15,10 +15,12 @@ export function isWebBluetoothAvailable(): boolean {
 
 /**
  * Why a link failed: no free channel, not connected, no answer in time, a command the radio
- * refused, or a radio this device has not paired with (its PIN was never given).
+ * refused, a radio this device has not paired with (its PIN was never given), or a list of radios
+ * the browser opens only on another tap (ADR-0168).
  */
 export class RadioError extends Error {
-  readonly code: 'no-free-channel' | 'not-ready' | 'timeout' | 'refused' | 'not-paired';
+  readonly code:
+    'no-free-channel' | 'not-ready' | 'timeout' | 'refused' | 'not-paired' | 'needs-tap';
 
   constructor(code: RadioError['code'], message: string) {
     super(message);
