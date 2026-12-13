@@ -36,11 +36,3 @@ export async function inTurn<T, R>(
   await Promise.all(Array.from({ length: limit }, worker));
   return results;
 }
-
-/** The JSON a service answers, or an error saying what it answered instead. */
-export async function fetchJson(url: string | URL, init?: RequestInit): Promise<unknown> {
-  const response = await fetch(url, init);
-  if (!response.ok)
-    throw new Error(`${String(url).slice(0, 120)} answered ${String(response.status)}`);
-  return response.json();
-}
