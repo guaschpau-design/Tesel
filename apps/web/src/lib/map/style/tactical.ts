@@ -6,7 +6,13 @@
 import { namedFlavor, type Flavor } from '@protomaps/basemaps';
 import type { LayerSpecification } from 'maplibre-gl';
 
-import { HUT_IMAGE, type HutLook, type PedestrianLook, type TrailLook } from './trails.ts';
+import {
+  HUT_IMAGE,
+  type HutLook,
+  type PedestrianLook,
+  type StreamLook,
+  type TrailLook,
+} from './trails.ts';
 
 /**
  * What the tactical map draws apart from the base map's palette: the woods'
@@ -16,17 +22,21 @@ import { HUT_IMAGE, type HutLook, type PedestrianLook, type TrailLook } from './
 export interface TacticalLook {
   readonly images: { readonly woods: string; readonly flow: string };
   readonly inks: { readonly woods: string; readonly flow: string; readonly edge: string };
-  readonly stream: string;
+  readonly streams: StreamLook;
   readonly trails: TrailLook;
   readonly pedestrian: PedestrianLook;
   readonly huts: HutLook;
 }
 
+/** The tactical map's land: the sand of military kit. */
+const COYOTE_LAND = '#d9cdae';
+
 export const TACTICAL_LOOK: TacticalLook = {
   images: { woods: 'tactical-woods', flow: 'tactical-flow' },
   // Woods as cover: their dots dark enough to read at a glance (ADR-0155).
   inks: { woods: 'rgba(60, 72, 32, 0.6)', flow: '#2c6a8a', edge: 'rgba(255, 248, 230, 0.85)' },
-  stream: '#3c7a99',
+  // Streams in a grey blue, those that run dry on a bed of the coyote land.
+  streams: { stream: '#3c7a99', bed: COYOTE_LAND },
   // Tracks in dark brown dashes, footpaths and steps in black dots and bars, as on a military map.
   trails: { track: '#3a2e22', footpath: '#1f1a14', halo: 'rgba(241, 232, 208, 0.7)' },
   // Pedestrian streets as the other streets: light on brown edges.
@@ -54,8 +64,8 @@ function casings(colour: string): Partial<Flavor> {
  * dark; names black on a sand halo (ADR-0144).
  */
 const COYOTE_PALETTE: Partial<Flavor> = {
-  background: '#d9cdae',
-  earth: '#d9cdae',
+  background: COYOTE_LAND,
+  earth: COYOTE_LAND,
   park_a: '#bfc195',
   park_b: '#bfc195',
   wood_a: '#a9b07f',

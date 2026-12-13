@@ -1,7 +1,8 @@
 // Map icons drawn at runtime: a pictogram in white on a coloured tile, with a white edge and a soft
 // shadow so it holds on any base map. The group's markers sit on hexagons, like the tiles of the
 // logo; places of the base map (services) on circles; official warnings (weather) on rounded
-// squares, so the three are never confused.
+// squares, so the three are never confused. A place that is only ground, as an emergency landing
+// site, is drawn the other way round: white, its edge dashed and its pictogram in the colour.
 
 import type { Map as MapLibreMap } from 'maplibre-gl';
 
@@ -14,7 +15,7 @@ import {
   type Glyph,
 } from '../../ui/glyphs.ts';
 
-export type IconShape = 'hexagon' | 'circle' | 'square';
+type IconShape = 'hexagon' | 'circle' | 'square';
 
 /** Drawn at twice the size, for sharp icons on high-density screens. */
 const PIXEL_RATIO = 2;
@@ -74,12 +75,20 @@ function geometryOf(shape: IconShape): Geometry {
   };
 }
 
+/** The dashes of an outlined icon's edge, and its width. */
+const DASHES = [4, 3];
+const DASHED_EDGE = 2.5;
+
+/** An icon: its pictogram, colour and shape, and whether it is drawn outlined (see above). */
+interface GlyphIcon {
+  readonly glyph: Glyph;
+  readonly colour: string;
+  readonly shape: IconShape;
+  readonly outlined?: boolean;
+}
+
 /** Adds an icon to the map's current style under `name`, unless the style already has it. */
-export function addGlyphImage(
-  map: MapLibreMap,
-  name: string,
-  icon: { readonly glyph: Glyph; readonly colour: string; readonly shape: IconShape },
-): void {
+export function addGlyphImage(map: MapLibreMap, name: string, icon: GlyphIcon): void {
   if (map.hasImage(name)) return;
   const { width, height, outline, glyphSize } = geometryOf(icon.shape);
   const canvas = document.createElement('canvas');
@@ -89,24 +98,29 @@ export function addGlyphImage(
   if (context === null) return;
   context.scale(PIXEL_RATIO, PIXEL_RATIO);
 
+  const outlined = icon.outlined === true;
+  const ink = outlined ? icon.colour : WHITE;
   const tile = new Path2D(outline);
   context.save();
   context.shadowColor = 'rgb(0 0 0 / 30%)';
   context.shadowBlur = 3;
   context.shadowOffsetY = 1;
-  context.fillStyle = icon.colour;
+  context.fillStyle = outlined ? WHITE : icon.colour;
   context.fill(tile);
   context.restore();
+  context.save();
   context.lineJoin = 'round';
-  context.lineWidth = EDGE;
-  context.strokeStyle = WHITE;
+  context.lineWidth = outlined ? DASHED_EDGE : EDGE;
+  context.strokeStyle = outlined ? icon.colour : WHITE;
+  if (outlined) context.setLineDash(DASHES);
   context.stroke(tile);
+  context.restore();
 
   const scale = glyphSize / GLYPH_GRID;
   context.translate((width - glyphSize) / 2, (height - glyphSize) / 2);
   context.scale(scale, scale);
-  context.strokeStyle = WHITE;
-  context.fillStyle = WHITE;
+  context.strokeStyle = ink;
+  context.fillStyle = ink;
   context.lineWidth = GLYPH_STROKE;
   context.lineCap = 'round';
   context.lineJoin = 'round';

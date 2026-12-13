@@ -27,6 +27,7 @@ const everywhere = (archive: TileArchive): TileArchives => ({
   },
   buildings: archive,
   'aid-points': archive,
+  landmarks: archive,
   'ign-names': archive,
   ortho: archive,
   terrain: archive,

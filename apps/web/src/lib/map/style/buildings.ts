@@ -71,7 +71,7 @@ const HEIGHT: ExpressionSpecification = [
 ];
 
 /** Each building raised to its height, over the streets and under the names. */
-export function raisedBuildings(colour: string): LayerSpecification {
+export function raisedBuildings(colour: string | ExpressionSpecification): LayerSpecification {
   return {
     id: 'buildings-3d',
     type: 'fill-extrusion',

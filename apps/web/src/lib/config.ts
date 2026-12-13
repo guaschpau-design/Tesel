@@ -12,10 +12,10 @@ export function basemapUrl(): string {
 }
 
 /** The archives the app's server builds itself, each a PMTiles file in its maps folder. */
-export type ServerArchive = 'buildings' | 'aid-points';
+export type ServerArchive = 'buildings' | 'aid-points' | 'landmarks';
 
 /**
- * Where an archive of the app's server is (deploy/vps/buildings.sh, aid-points.sh): in VITE_MAPS_URL,
+ * Where an archive of the app's server is (deploy/vps/buildings.sh, openstreetmap-layer.sh): in VITE_MAPS_URL,
  * the folder they are published in, absolute or relative to the app. Without it, development reads
  * Overture's own archive of a release for the buildings (ADR-0161), heavier, meant for looking at,
  * and has none of the others: null.

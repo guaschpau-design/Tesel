@@ -59,7 +59,12 @@ export async function setUp(show: Show, locale: Locale, start: number): Promise<
 /** The base map's tiles as the map itself reads them: downloaded ones first, then the network. */
 async function basemapTiles(): Promise<BasemapTile> {
   const store = await openTileStore();
-  const archives = tileArchives({ basemap: basemapUrl(), buildings: null, 'aid-points': null });
+  const archives = tileArchives({
+    basemap: basemapUrl(),
+    buildings: null,
+    'aid-points': null,
+    landmarks: null,
+  });
   return (tile) => findTile('basemap', tile, store, archives);
 }
 

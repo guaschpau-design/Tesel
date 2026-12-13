@@ -7,7 +7,7 @@ const STAND_INS = [
   "const fs = require('fs'), basemap = 'e2e/fixtures/test-basemap.pmtiles';",
   "fs.copyFileSync(basemap, 'dist/test-basemap.pmtiles');",
   "fs.mkdirSync('dist/maps', { recursive: true });",
-  "for (const name of ['buildings', 'aid-points'])",
+  "for (const name of ['buildings', 'aid-points', 'landmarks'])",
   "fs.copyFileSync(basemap, 'dist/maps/' + name + '.pmtiles');",
 ].join(' ');
 
@@ -25,7 +25,7 @@ export default defineConfig({
   webServer: [
     {
       // Production build pointed at the synthetic basemap and the test relay server. The basemap
-      // stands in for the server's own archives too (buildings, aid points): it has
+      // stands in for the server's own archives too (buildings, aid points, landmarks): it has
       // none of their layers, so none are drawn, and a download finds its tiles.
       command:
         `VITE_BASEMAP_URL=http://localhost:${APP_PORT}/test-basemap.pmtiles ` +

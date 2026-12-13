@@ -201,6 +201,8 @@ The first version: a shared map for a group, over the internet and over MeshCore
 
 - On an iPhone or an iPad, in Bluefy, Meshtastic radios such as the SenseCAP MeshTracker X1 can be paired: the radio picker lists every Bluetooth device nearby there, and says so if the one picked is no node ([ADR-0168](docs/decisions/0168-every-device-in-the-radio-picker-on-the-iphone.md)).
 
+- The maps draw more of what matters in an emergency, OpenStreetMap's, built each week on the server and downloaded with each area: power lines with their towers and voltage, and telecommunication masts, on the three maps; peaks with their name and height on the topographic and tactical maps; emergency landing sites with the helipads in «Servicios»; dry riverbeds (ramblas, barrancos) in dashes and dots on the three maps, which the base map had stopped telling apart; and on the urban map, buildings tinted by their use (health, education, care homes, emergency services, industry) ([ADR-0170](docs/decisions/0170-landmarks-and-uses-on-the-maps.md)).
+
 ### Known limits
 
 - Phones must keep the app open to share their position: no background position until the Android and iOS apps (ADR-0016). Alarm notifications reach a phone with the app in the background where the browser allows it.

@@ -1,14 +1,14 @@
-// The aid points of the app's server (ADR-0165): defibrillators, fire hydrants and drinking water,
-// OpenStreetMap's, in an archive the server builds every week (apps/server/src/maps/
+// The aid points of the app's server (ADR-0165): defibrillators, fire hydrants, drinking water and
+// emergency landing sites (ADR-0170), OpenStreetMap's, in an archive the server builds every week (apps/server/src/maps/
 // build-aid-points.ts) and the app downloads with each area. ServicesLayer draws them.
 
 import type { SourceSpecification } from 'maplibre-gl';
 
 import { tileUrlTemplate } from '../map/tiles/protocol.ts';
 import {
-  AID_POINTS_ATTRIBUTION,
   AID_POINTS_MAX_ZOOM,
   AID_POINTS_MIN_ZOOM,
+  OPENSTREETMAP_ATTRIBUTION,
 } from '../map/tiles/sources.ts';
 import type { AidFacts } from './services.ts';
 
@@ -22,7 +22,7 @@ export function aidPointsSource(): SourceSpecification {
     tiles: [tileUrlTemplate('aid-points')],
     minzoom: AID_POINTS_MIN_ZOOM,
     maxzoom: AID_POINTS_MAX_ZOOM,
-    attribution: AID_POINTS_ATTRIBUTION,
+    attribution: OPENSTREETMAP_ATTRIBUTION,
   };
 }
 

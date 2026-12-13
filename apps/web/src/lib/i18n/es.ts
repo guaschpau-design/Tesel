@@ -899,6 +899,7 @@ export const es: Messages = {
   serviceFire: 'Bomberos',
   servicePolice: 'Policía',
   serviceHelipad: 'Helipuerto',
+  serviceLandingSite: 'Zona de aterrizaje',
   serviceTownhall: 'Ayuntamiento',
   diaryTaskCreated: 'Añade la tarea «{text}».',
   diaryTaskCreatedFor: 'Añade la tarea «{text}» para {name}.',

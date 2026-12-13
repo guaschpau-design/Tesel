@@ -1,7 +1,7 @@
 // What the topographic map draws of the ground as a walker reads it (ADR-0136), in the conventions
 // of the OpenStreetMap map: tracks in brown dashes and footpaths in red dots, steps in short red
-// bars, pedestrian streets as each map wants them (ADR-0138); streams in blue, dashed where they run
-// dry; woods with small trees over their green; huts and shelters with their sign. All from the
+// bars, pedestrian streets as each map wants them (ADR-0138); streams in blue, and where they run
+// dry, in dashes and dots on a bed of bare ground (ADR-0170); woods with small trees over their green; huts and shelters with their sign. All from the
 // Protomaps base map (its "roads", "water", "landuse" and "pois" layers), so it is drawn offline
 // wherever the map was downloaded. The tactical map draws its streams and woods with these layers
 // too, in its own colours, and in Spain arrows the way streams flow (ADR-0140, ADR-0141).
@@ -9,6 +9,7 @@
 import type { ExpressionSpecification, LayerSpecification } from 'maplibre-gl';
 
 import { themeColor } from '../../ui/theme.ts';
+import { LANDMARKS_SOURCE } from './landmarks.ts';
 
 /** The images these layers draw with, made as the map asks for them (terrain-images.ts). */
 export const TREES_IMAGE = 'topo-trees';
@@ -16,8 +17,6 @@ export const HUT_IMAGE = 'topo-hut';
 
 const TRACK = '#8a5523';
 const FOOTPATH = '#e0503c';
-/** The topographic map's streams. */
-export const TOPO_STREAM = '#4a9fd8';
 /** The light edge that keeps a dashed way readable over woods and contour lines. */
 const HALO = 'rgba(255, 255, 255, 0.6)';
 
@@ -156,36 +155,53 @@ export function trailLayers(
   ];
 }
 
-/** Rivers and streams, in place of the base map's thin ones: dashed where they run dry. */
-export function streamLayers(source: string, colour: string): LayerSpecification[] {
-  const dry: ExpressionSpecification = ['==', ['get', 'intermittent'], true];
+/** A map's rivers and streams: their colour, and that of the ground of a dry riverbed. */
+export interface StreamLook {
+  readonly stream: string;
+  readonly bed: string;
+}
+
+/**
+ * Rivers and streams, in place of the base map's thin ones; over them, those that run dry, from the
+ * landmarks (landmarks.ts, ADR-0170), as the base map does not keep which ones do: their bed of
+ * bare ground hides the base map's line, and on it they run in dashes and dots, wider than a stream
+ * and from further out, so that they stand out: a dry riverbed floods at once in a storm.
+ */
+export function streamLayers(source: string, look: StreamLook): LayerSpecification[] {
   const common = { type: 'line', source, 'source-layer': 'water' } as const;
-  const river: ExpressionSpecification = ['==', ['get', 'kind'], 'river'];
-  const stream: ExpressionSpecification = ['==', ['get', 'kind'], 'stream'];
+  const dry = {
+    type: 'line',
+    source: LANDMARKS_SOURCE,
+    'source-layer': 'dry',
+    minzoom: 11,
+  } as const;
   return [
     {
       ...common,
       id: 'streams-river',
       minzoom: 9,
-      filter: ['all', river, ['!', dry]],
-      paint: { 'line-color': colour, 'line-width': width(1.2, 2.5, 4) },
+      filter: ['==', ['get', 'kind'], 'river'],
+      paint: { 'line-color': look.stream, 'line-width': width(1.2, 2.5, 4) },
     },
     {
       ...common,
       id: 'streams-stream',
       minzoom: 12,
-      filter: ['all', stream, ['!', dry]],
-      paint: { 'line-color': colour, 'line-width': width(0.8, 1.6, 2.5) },
+      filter: ['==', ['get', 'kind'], 'stream'],
+      paint: { 'line-color': look.stream, 'line-width': width(0.8, 1.6, 2.5) },
     },
     {
-      ...common,
+      ...dry,
+      id: 'streams-dry-bed',
+      paint: { 'line-color': look.bed, 'line-width': width(2.5, 4, 6) },
+    },
+    {
+      ...dry,
       id: 'streams-dry',
-      minzoom: 12,
-      filter: ['all', ['any', river, stream], dry],
       paint: {
-        'line-color': colour,
-        'line-width': width(0.8, 1.4, 2.2),
-        'line-dasharray': [3, 2],
+        'line-color': look.stream,
+        'line-width': width(1.2, 2, 3),
+        'line-dasharray': [4, 1.5, 1, 1.5],
       },
     },
   ];

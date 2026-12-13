@@ -1,6 +1,6 @@
 # 0136. The ground as walkers read it
 
-- Status: Accepted, amended by [0140](0140-which-way-streams-flow.md) (arrows the way streams flow, from IGN's map)
+- Status: Accepted, amended by [0140](0140-which-way-streams-flow.md) (arrows the way streams flow, from IGN's map) and [0170](0170-landmarks-and-uses-on-the-maps.md) (dry riverbeds from OpenStreetMap, as the base map does not keep them)
 - Date: 2026-11-15
 
 ## Context

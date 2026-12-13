@@ -16,6 +16,7 @@ import type { TileStore } from '../map/tiles/store.ts';
 import type { OfflineArea } from '../map/tiles/store-schema.ts';
 import {
   AID_POINTS_MAX_ZOOM,
+  LANDMARKS_MAX_ZOOM,
   BASEMAP_MAX_ZOOM,
   BUILDINGS_MAX_ZOOM,
   IGN_MAX_ZOOM,
@@ -45,7 +46,7 @@ export interface OfflineMaps {
 /**
  * What every download holds: the topographic map, Tesel's base map (ADR-0120), which the urban and
  * tactical maps share — the OpenStreetMap map, the buildings (ADR-0161), the aid points
- * (ADR-0165), IGN's map of Spain (its names of the terrain, the way
+ * (ADR-0165), the landmarks (ADR-0170), IGN's map of Spain (its names of the terrain, the way
  * streams flow and the house numbers, ADR-0139), and the elevation its contour lines, the relief
  * and the climbs are worked out from.
  */
@@ -53,6 +54,7 @@ const BASE_SOURCES: readonly TileSourceId[] = [
   'basemap',
   'buildings',
   'aid-points',
+  'landmarks',
   'ign-names',
   'terrain',
 ];
@@ -74,6 +76,7 @@ const SOURCE_NAMES: Readonly<Record<TileSourceId, MessageKey>> = {
   basemap: 'baseMapTopo',
   buildings: 'baseMapTopo',
   'aid-points': 'baseMapTopo',
+  landmarks: 'baseMapTopo',
   'ign-names': 'baseMapTopo',
   terrain: 'baseMapTopo',
   ortho: EXTRA_NAMES.aerial,
@@ -89,6 +92,7 @@ const AVERAGE_TILE_BYTES: Readonly<Record<TileSourceId, number>> = {
   basemap: 25 * 1024,
   buildings: 30 * 1024,
   'aid-points': 2 * 1024,
+  landmarks: 3 * 1024,
   'ign-names': 60 * 1024,
   ortho: 18 * 1024,
   terrain: 120 * 1024,
@@ -105,6 +109,7 @@ const CONCURRENCY: Readonly<Record<TileSourceId, number>> = {
   basemap: 6,
   buildings: 6,
   'aid-points': 6,
+  landmarks: 6,
   'ign-names': 2,
   ortho: 2,
   terrain: 2,
@@ -120,6 +125,8 @@ function sourceMaxZoom(source: TileSourceId, maxZoom: number): number {
       return Math.min(maxZoom, BUILDINGS_MAX_ZOOM);
     case 'aid-points':
       return Math.min(maxZoom, AID_POINTS_MAX_ZOOM);
+    case 'landmarks':
+      return Math.min(maxZoom, LANDMARKS_MAX_ZOOM);
     // IGN's map goes a zoom deeper, where its buildings and house numbers are (map/tiles/sources.ts).
     case 'ign-names':
       return maxZoom + IGN_MAX_ZOOM - BASEMAP_MAX_ZOOM;

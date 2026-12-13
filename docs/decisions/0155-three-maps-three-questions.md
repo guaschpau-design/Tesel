@@ -1,6 +1,6 @@
 # 0155. Three maps, three questions
 
-- Status: Accepted; its per-map defaults superseded by [0160](0160-what-each-map-shows-at-first.md)
+- Status: Accepted; its per-map defaults superseded by [0160](0160-what-each-map-shows-at-first.md); amended by [0170](0170-landmarks-and-uses-on-the-maps.md) (no height read from the elevation where OpenStreetMap gives a peak's)
 - Date: 2026-11-20
 
 ## Context

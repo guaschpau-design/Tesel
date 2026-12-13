@@ -195,11 +195,14 @@ fetch() { curl -fsSL "$REPO_RAW/$REF/deploy/$1" -o "$INSTALL_DIR/$(basename "$1"
 for file in vps/compose.yaml vps/Caddyfile vps/headers.caddy; do
   fetch "$file"
 done
-for script in vps/maps.sh vps/buildings.sh vps/aid-points.sh vps/countries.sh vps/backup.sh \
+for script in vps/maps.sh vps/buildings.sh vps/openstreetmap-layer.sh vps/countries.sh vps/backup.sh \
   vps/database.sh vps/notify.sh vps/update.sh vps/install-cosign.sh; do
   fetch "$script"
   chmod 0755 "$INSTALL_DIR/$(basename "$script")"
 done
+# aid-points.sh became openstreetmap-layer.sh in 2026-12 (ADR-0170). Once every server has been
+# installed again since then, this step can go.
+rm -f "$INSTALL_DIR/aid-points.sh"
 "$INSTALL_DIR/install-cosign.sh"
 
 # Settings may hold secrets, such as TESEL_ALERT_URL: root only. Editing keeps the mode.
@@ -298,9 +301,14 @@ write_job tesel-buildings "Rebuild the Tesel buildings from the latest Overture 
 # Every week: OpenStreetMap's aid points change as people map them (ADR-0165). It runs in the
 # server's image, so not before it runs.
 write_job tesel-aid-points "Rebuild the Tesel aid points from OpenStreetMap" \
-  "$INSTALL_DIR/aid-points.sh $INSTALL_DIR/maps" \
+  "$INSTALL_DIR/openstreetmap-layer.sh aid-points $INSTALL_DIR/maps" \
   $'OnCalendar=Mon *-*-* 05:30\nRandomizedDelaySec=2h\nPersistent=true' \
   "Rebuild the Tesel aid points every week" 2h
+# The landmarks of the maps too (ADR-0170), on another day: Overpass is asked for one at a time.
+write_job tesel-landmarks "Rebuild the Tesel map landmarks from OpenStreetMap" \
+  "$INSTALL_DIR/openstreetmap-layer.sh landmarks $INSTALL_DIR/maps" \
+  $'OnCalendar=Tue *-*-* 05:30\nRandomizedDelaySec=2h\nPersistent=true' \
+  "Rebuild the Tesel map landmarks every week" 3h
 # In the first days of the month, once DB-IP has published the month's table (ADR-0162).
 write_job tesel-countries "Download the Tesel table of countries from DB-IP" \
   "$INSTALL_DIR/countries.sh $INSTALL_DIR/geo" \
@@ -351,6 +359,13 @@ if [[ ! -f "$INSTALL_DIR/maps/aid-points.pmtiles" ]]; then
   systemctl start --no-block tesel-aid-points.service
 fi
 systemctl start tesel-aid-points.timer >/dev/null
+# And the landmarks of the maps: some minutes more, also in the background.
+systemctl enable tesel-landmarks.timer >/dev/null
+if [[ ! -f "$INSTALL_DIR/maps/landmarks.pmtiles" ]]; then
+  step "Building the map landmarks in the background (see journalctl -u tesel-landmarks)"
+  systemctl start --no-block tesel-landmarks.service
+fi
+systemctl start tesel-landmarks.timer >/dev/null
 # Caddy reads its configuration only when it starts: apply what was installed above.
 docker compose exec --no-TTY caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
 # The containers' network was "internal" until 2026-11 (ADR-0107); nothing uses it any more. Once

@@ -3,8 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { aidPoint, kindOf } from './build-aid-points.ts';
 
 describe('aid points from OpenStreetMap', () => {
-  it('knows a defibrillator, a hydrant and drinking water by their tags', () => {
+  it('knows a defibrillator, a hydrant, drinking water and a landing site by their tags', () => {
     expect(kindOf({ emergency: 'defibrillator' })).toBe('defibrillator');
+    expect(kindOf({ emergency: 'landing_site' })).toBe('landing_site');
     expect(kindOf({ emergency: 'fire_hydrant' })).toBe('fire_hydrant');
     expect(kindOf({ amenity: 'drinking_water' })).toBe('drinking_water');
     expect(kindOf({ amenity: 'bench' })).toBeNull();

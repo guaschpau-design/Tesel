@@ -1,31 +1,20 @@
 // Builds the archive of aid points the server publishes at /maps/aid-points.pmtiles (ADR-0165):
-// defibrillators, fire hydrants and drinking water, as OpenStreetMap maps them in an area, which
-// the app draws among its public services. The base map's builds leave them out. deploy/vps/
-// aid-points.sh runs it every week in the server's image:
+// defibrillators, fire hydrants, drinking water and emergency landing sites (ADR-0170), as
+// OpenStreetMap maps them in an area, which the app draws among its public services. The base
+// map's builds leave them out. deploy/vps/openstreetmap-layer.sh runs it every week in the
+// server's image:
 //
 //   node apps/server/src/maps/build-aid-points.ts --bbox=WEST,SOUTH,EAST,NORTH --out=FILE
 //
-// They are asked of the Overpass API a few degrees at a time, one request after another, as its
-// rules ask; each part of its main instance, then of another, and tried again a few times before
-// the build gives up.
+// They are asked of the Overpass API (overpass.ts).
 
 import { parseArgs } from 'node:util';
 
-import type { Feature, FeatureCollection, Point } from 'geojson';
+import type { Feature, Point } from 'geojson';
 
 import { parseBounds, type Bounds } from './area.ts';
-import { attempt, fetchJson } from './fetching.ts';
-import { writeLayerArchive } from './geojson-archive.ts';
-
-/** Overpass's main instance, and another one with the same data if it does not answer. */
-const OVERPASS = [
-  'https://overpass-api.de/api/interpreter',
-  'https://overpass.kumi.systems/api/interpreter',
-];
-/** Degrees of longitude and latitude asked for at once: a city's hydrants in one answer. */
-const CELL_DEGREES = 3;
-/** Overpass asks those who are refused to wait before asking again. */
-const FIRST_WAIT_MS = 30_000;
+import { writeLayersArchive } from './geojson-archive.ts';
+import { overpassElements, type OverpassElement } from './overpass.ts';
 
 const AID_LAYER = 'point';
 /** The zooms the app reads aid points at (map/tiles/sources.ts); it enlarges the last one. */
@@ -47,37 +36,12 @@ const KINDS = {
   defibrillator: ['emergency', 'defibrillator'],
   fire_hydrant: ['emergency', 'fire_hydrant'],
   drinking_water: ['amenity', 'drinking_water'],
+  landing_site: ['emergency', 'landing_site'],
 } as const;
 type AidKind = keyof typeof KINDS;
 
 const ATTRIBUTION =
   '<a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap</a>';
-
-interface OverpassElement {
-  readonly type: string;
-  readonly id: number;
-  readonly lat?: number;
-  readonly lon?: number;
-  readonly center?: { readonly lat: number; readonly lon: number };
-  readonly tags?: Readonly<Record<string, string>>;
-}
-
-/** The areas asked for one by one, `CELL_DEGREES` wide and high, as south, west, north, east. */
-function cells([west, south, east, north]: Bounds): string[] {
-  const all: string[] = [];
-  for (let lon = west; lon < east; lon += CELL_DEGREES) {
-    for (let lat = south; lat < north; lat += CELL_DEGREES) {
-      const corners = [
-        lat,
-        lon,
-        Math.min(lat + CELL_DEGREES, north),
-        Math.min(lon + CELL_DEGREES, east),
-      ];
-      all.push(corners.map((value) => value.toFixed(4)).join(','));
-    }
-  }
-  return all;
-}
 
 function query(cell: string): string {
   const parts = Object.values(KINDS).map(([key, value]) => `nwr["${key}"="${value}"](${cell});`);
@@ -114,70 +78,40 @@ export function aidPoint(element: OverpassElement): Feature<Point> | null {
   };
 }
 
-/** Asks each instance of Overpass in turn until one answers. */
-async function overpass(query: string): Promise<unknown> {
-  let failure: unknown = null;
-  for (const url of OVERPASS) {
-    try {
-      return await fetchJson(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-          'User-Agent': 'Tesel (https://tesel.eu) aid points, weekly',
-        },
-        body: new URLSearchParams({ data: query }),
-      });
-    } catch (error) {
-      failure = error;
-    }
-  }
-  throw failure;
-}
-
-async function cellPoints(cell: string): Promise<Feature<Point>[]> {
-  const answer = await attempt(() => overpass(query(cell)), FIRST_WAIT_MS);
-  const elements = (answer as { elements?: unknown }).elements;
-  if (!Array.isArray(elements)) throw new Error(`Overpass answered no elements for ${cell}`);
-  return (elements as OverpassElement[]).flatMap((element) => aidPoint(element) ?? []);
-}
-
 async function build(bounds: Bounds, out: string): Promise<void> {
-  const points: Feature<Point>[] = [];
-  const seen = new Set<string>();
-  const all = cells(bounds);
-  for (const [index, cell] of all.entries()) {
-    for (const point of await cellPoints(cell)) {
-      // A point on the edge between two cells comes in both.
-      const key = point.geometry.coordinates.join(',') + String(point.properties?.['kind']);
-      if (seen.has(key)) continue;
-      seen.add(key);
-      points.push(point);
-    }
-    process.stdout.write(
-      `${String(index + 1)}/${String(all.length)}: ${String(points.length)} points\n`,
-    );
-  }
+  const elements = await overpassElements(bounds, 'aid points', query, (done, of, found) => {
+    process.stdout.write(`${String(done)}/${String(of)}: ${String(found)} elements\n`);
+  });
+  const points = elements.flatMap((element) => aidPoint(element) ?? []);
   const counts = Object.fromEntries(
     Object.keys(KINDS).map((kind) => [
       kind,
       points.filter((p) => p.properties?.['kind'] === kind).length,
     ]),
   );
-  const collection: FeatureCollection = { type: 'FeatureCollection', features: points };
-  const tiles = await writeLayerArchive(out, collection, {
-    layer: AID_LAYER,
-    fields: FIELDS,
-    minZoom: MIN_ZOOM,
-    maxZoom: MAX_ZOOM,
-    bounds,
-    metadata: {
-      name: 'Tesel aid points',
-      description: 'Defibrillators, fire hydrants and drinking water of OpenStreetMap',
-      attribution: ATTRIBUTION,
-      'tesel:counts': counts,
-      'tesel:built': new Date().toISOString(),
+  const tiles = await writeLayersArchive(
+    out,
+    [
+      {
+        name: AID_LAYER,
+        features: { type: 'FeatureCollection', features: points },
+        fields: FIELDS,
+        minZoom: MIN_ZOOM,
+        maxZoom: MAX_ZOOM,
+      },
+    ],
+    {
+      bounds,
+      metadata: {
+        name: 'Tesel aid points',
+        description:
+          'Defibrillators, fire hydrants, drinking water and emergency landing sites of OpenStreetMap',
+        attribution: ATTRIBUTION,
+        'tesel:counts': counts,
+        'tesel:built': new Date().toISOString(),
+      },
     },
-  });
+  );
   process.stdout.write(`Aid points ready: ${JSON.stringify(counts)} in ${String(tiles)} tiles\n`);
 }
 

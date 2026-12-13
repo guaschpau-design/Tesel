@@ -1,6 +1,6 @@
 # 0165. Aid points among the services
 
-- Status: Accepted
+- Status: Accepted, amended by [0170](0170-landmarks-and-uses-on-the-maps.md) (emergency landing sites among them; built by `openstreetmap-layer.sh aid-points`)
 - Date: 2026-11-22
 
 ## Context

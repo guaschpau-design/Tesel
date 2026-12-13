@@ -25,6 +25,7 @@ function archivesFor(bounds: typeof IBERIA, asked: string[]): TileArchives {
     basemap: { ...archive, bounds: () => Promise.resolve(bounds) },
     buildings: archive,
     'aid-points': archive,
+    landmarks: archive,
     'ign-names': archive,
     ortho: archive,
     terrain: archive,

@@ -9,11 +9,17 @@ import type { ExpressionSpecification, LayerSpecification } from 'maplibre-gl';
 
 import { themeColor } from '../../ui/theme.ts';
 import { CONTOUR_LAYER, HEIGHT_KEY, RANK_KEY } from './contours.ts';
-import type { PedestrianLook } from './trails.ts';
+import type { PedestrianLook, StreamLook } from './trails.ts';
 
 /** The style's names for the contour lines and for IGN's vector map. */
 export const CONTOURS_SOURCE = 'contours';
 export const NAMES_SOURCE = 'ign-names';
+
+/** The topographic map's land, where nothing else is drawn. */
+const TOPO_LAND = '#efebe2';
+
+/** The topographic map's streams, those that run dry on a bed of its land (trails.ts). */
+export const TOPO_STREAMS: StreamLook = { stream: '#4a9fd8', bed: TOPO_LAND };
 
 /**
  * Changes to Protomaps' light palette: woods and scrub greener than parks, which are only lines on
@@ -21,8 +27,8 @@ export const NAMES_SOURCE = 'ign-names';
  * topographic maps draw them.
  */
 const TOPO_PALETTE: Partial<Flavor> = {
-  background: '#efebe2',
-  earth: '#efebe2',
+  background: TOPO_LAND,
+  earth: TOPO_LAND,
   park_a: '#e6ebdb',
   park_b: '#dde7d0',
   wood_a: '#d3e4c4',

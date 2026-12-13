@@ -2,8 +2,9 @@
 // map, with contour lines and names of the terrain (topo.ts); as an urban map, for a town's streets,
 // house numbers and buildings (urban.ts, ADR-0137); the national orthophotos
 // (tiles/ortho.ts) with our labels over them; or the same OpenStreetMap map as the tactical map, read
-// as a military map in coyote, the sand of military kit (tactical.ts, ADR-0141, ADR-0144). Each
-// base map has its own look, whatever the app's. All are
+// as a military map in coyote, the sand of military kit (tactical.ts, ADR-0141, ADR-0144). The
+// vector maps draw OpenStreetMap's landmarks too: power lines, masts, peaks and care homes
+// (landmarks.ts, ADR-0170). Each base map has its own look, whatever the app's. All are
 // served through our tile protocol (tiles/protocol.ts), so downloaded areas work offline whichever
 // is shown.
 
@@ -38,6 +39,7 @@ import {
   topoFlavor,
   topoNames,
   TOPO_PEDESTRIAN,
+  TOPO_STREAMS,
 } from './topo.ts';
 import { TACTICAL_LOOK, tacticalFlavor, tacticalGround, tacticalNames } from './tactical.ts';
 import {
@@ -45,21 +47,31 @@ import {
   hutLayer,
   streamLayers,
   TOPO_HUTS,
-  TOPO_STREAM,
   TOPO_TRAILS,
   trailLayers,
   TREES_IMAGE,
   woodsLayer,
   type PedestrianLook,
+  type StreamLook,
   type TrailLook,
 } from './trails.ts';
 import {
   urbanRaisedBuildings,
   URBAN_HOUSE_NUMBER,
   URBAN_PEDESTRIAN,
+  URBAN_STREAMS,
   urbanFlavor,
   urbanLayers,
 } from './urban.ts';
+import {
+  careHomeLayer,
+  careHomeNameLayer,
+  landmarkMarks,
+  LANDMARKS_SOURCE,
+  landmarksSource,
+  peakLayer,
+  powerLineLayer,
+} from './landmarks.ts';
 import { AID_SOURCE, aidPointsSource } from '../../services/aid-points.ts';
 import { BUILDINGS_SOURCE, buildingsSource, withBuildings } from './buildings.ts';
 import { houseNumberLayer } from './house-numbers.ts';
@@ -206,44 +218,59 @@ function baseMapLayers({ base, lang, threeD }: StyleChoice): BaseMapLayers {
         [BUILDINGS_SOURCE]: buildingsSource(),
         [CONTOURS_SOURCE]: contourSource(),
         [NAMES_SOURCE]: ignSource(),
+        [LANDMARKS_SOURCE]: landmarksSource(),
       },
       // Woods dotted as cover, water and the ways off the streets as on the topographic map in
       // the tactical map's inks; buildings and railways as a military map draws them.
       ground: walkersGround(ground, {
         woods: look.images.woods,
-        stream: look.stream,
+        streams: look.streams,
         pedestrian: look.pedestrian,
         trails: look.trails,
       }).map(tacticalGround),
-      lines: contourLayers(),
+      lines: [...contourLayers(), powerLineLayer()],
       // The arrows first among the names: any name has the place before them.
       names: [
         flowLayer(NAMES_SOURCE, look.images.flow),
+        ...landmarkMarks(),
         hutLayer(BASEMAP_SOURCE, lang, look.huts),
         // No points of interest of the base map: shops and museums are no use in an operation;
         // the public services that are, the app draws itself (services/, ADR-0153).
-        ...tacticalNames([...terrainNameLayers(), ...names.filter((layer) => layer.id !== 'pois')]),
+        ...tacticalNames([
+          ...terrainNameLayers(),
+          peakLayer(),
+          ...names.filter((layer) => layer.id !== 'pois'),
+        ]),
       ],
     };
   }
   if (base === 'urban') {
     const all = protomapsLayers(urbanFlavor(), lang);
     const { ground, names } = urbanLayers(all.ground, all.names);
-    // Footpaths and steps as on the topographic map: the ways on foot between streets.
-    const walked = ground.flatMap((layer) =>
-      layer.id === 'roads_other'
-        ? trailLayers(BASEMAP_SOURCE, layer, URBAN_PEDESTRIAN, TOPO_TRAILS)
-        : [layer],
-    );
+    // Footpaths and steps as on the topographic map: the ways on foot between streets; and the
+    // streams, those that run dry in dashes and dots: a dry riverbed in a town floods at once.
+    const walked = ground.flatMap((layer) => {
+      if (layer.id === 'roads_other') {
+        return trailLayers(BASEMAP_SOURCE, layer, URBAN_PEDESTRIAN, TOPO_TRAILS);
+      }
+      if (layer.id === 'water_river') return streamLayers(BASEMAP_SOURCE, URBAN_STREAMS);
+      return layer.id === 'water_stream' ? [] : [layer];
+    });
     return {
       sources: {
         [BASEMAP_SOURCE]: basemap,
         [BUILDINGS_SOURCE]: buildingsSource(),
         [NAMES_SOURCE]: ignSource(),
+        [LANDMARKS_SOURCE]: landmarksSource(),
       },
       ground: walked,
-      lines: threeD ? [urbanRaisedBuildings()] : [],
-      names: [houseNumberLayer(NAMES_SOURCE, URBAN_HOUSE_NUMBER), ...names],
+      lines: [careHomeLayer(), powerLineLayer(), ...(threeD ? [urbanRaisedBuildings()] : [])],
+      names: [
+        houseNumberLayer(NAMES_SOURCE, URBAN_HOUSE_NUMBER),
+        ...landmarkMarks(),
+        careHomeNameLayer(),
+        ...names,
+      ],
     };
   }
   if (base === 'topo') {
@@ -255,16 +282,19 @@ function baseMapLayers({ base, lang, threeD }: StyleChoice): BaseMapLayers {
         [BUILDINGS_SOURCE]: buildingsSource(),
         [CONTOURS_SOURCE]: contourSource(),
         [NAMES_SOURCE]: ignSource(),
+        [LANDMARKS_SOURCE]: landmarksSource(),
       },
       ground: walkersGround(ground, {
         woods: TREES_IMAGE,
-        stream: TOPO_STREAM,
+        streams: TOPO_STREAMS,
         pedestrian: TOPO_PEDESTRIAN,
         trails: TOPO_TRAILS,
       }),
-      lines: contourLayers(),
+      lines: [...contourLayers(), powerLineLayer()],
       names: [
+        ...landmarkMarks(),
         ...terrainNameLayers(),
+        peakLayer(),
         hutLayer(BASEMAP_SOURCE, lang, TOPO_HUTS),
         ...topoNames(names),
       ],
@@ -313,7 +343,7 @@ function ignSource(): SourceSpecification {
 interface WalkersLook {
   /** The image over the woods. */
   readonly woods: string;
-  readonly stream: string;
+  readonly streams: StreamLook;
   readonly pedestrian: PedestrianLook;
   readonly trails: TrailLook;
 }
@@ -329,7 +359,7 @@ function walkersGround(
 ): LayerSpecification[] {
   return ground.flatMap((layer) => {
     if (layer.id === 'landuse_park') return [layer, woodsLayer(BASEMAP_SOURCE, look.woods)];
-    if (layer.id === 'water_river') return streamLayers(BASEMAP_SOURCE, look.stream);
+    if (layer.id === 'water_river') return streamLayers(BASEMAP_SOURCE, look.streams);
     if (layer.id === 'water_stream') return [];
     if (layer.id === 'roads_other') {
       return trailLayers(BASEMAP_SOURCE, layer, look.pedestrian, look.trails);

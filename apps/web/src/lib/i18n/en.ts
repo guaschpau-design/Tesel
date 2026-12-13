@@ -896,6 +896,7 @@ export const en = {
   serviceFire: 'Fire station',
   servicePolice: 'Police',
   serviceHelipad: 'Helipad',
+  serviceLandingSite: 'Landing site',
   serviceTownhall: 'Town hall',
   diaryTaskCreated: 'Adds the task “{text}”.',
   diaryTaskCreatedFor: 'Adds the task “{text}” for {name}.',

@@ -47,6 +47,7 @@ export class Startup {
     basemap: basemapUrl(),
     buildings: serverArchiveUrl('buildings'),
     'aid-points': serverArchiveUrl('aid-points'),
+    landmarks: serverArchiveUrl('landmarks'),
   });
   /** The app's database by name: the usual one, unless a world stands in (stand-in.ts). */
   readonly #database: string | undefined;

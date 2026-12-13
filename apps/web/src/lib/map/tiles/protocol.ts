@@ -67,6 +67,7 @@ const NOTHING: Readonly<Record<TileSourceId, ArrayBuffer>> = {
   basemap: EMPTY_VECTOR_TILE,
   buildings: EMPTY_VECTOR_TILE,
   'aid-points': EMPTY_VECTOR_TILE,
+  landmarks: EMPTY_VECTOR_TILE,
   'ign-names': EMPTY_VECTOR_TILE,
   ortho: EMPTY_RASTER_TILE,
   terrain: FLAT_TERRAIN_TILE,
@@ -80,6 +81,7 @@ export interface TileArchives extends Readonly<Record<TileSourceId, TileArchive>
 interface ServerArchives {
   readonly buildings: string | null;
   readonly 'aid-points': string | null;
+  readonly landmarks: string | null;
 }
 
 /** An archive that has no tile anywhere: one a build has no address for. */
@@ -92,6 +94,7 @@ export function tileArchives(urls: { readonly basemap: string } & ServerArchives
     basemap: pmtilesArchive(urls.basemap),
     buildings: server(urls.buildings),
     'aid-points': server(urls['aid-points']),
+    landmarks: server(urls.landmarks),
     'ign-names': webArchive(namesTileUrl),
     // The satellite map and its country outlines, a quarter of a megabyte, load with its first tile.
     ortho: lazyArchive(async () => (await import('./ortho.ts')).orthoArchive()),

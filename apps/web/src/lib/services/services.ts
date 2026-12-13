@@ -1,7 +1,7 @@
 // The public services worth finding in an emergency, as the base map knows them: OpenStreetMap
 // points of interest in the base map's `pois` layer, grouped into a few kinds with a pictogram and
 // a colour each. With them, the aid points the base map leaves out, from the server's own archive
-// (ADR-0165): defibrillators, fire hydrants and drinking water.
+// (ADR-0165): defibrillators, fire hydrants, drinking water and emergency landing sites (ADR-0170).
 
 import type { LatLon } from '@tesel/protocol';
 import type { ExpressionSpecification } from 'maplibre-gl';
@@ -22,12 +22,15 @@ export interface ServiceKind {
     | 'school'
     | 'defibrillator'
     | 'hydrant'
-    | 'water';
+    | 'water'
+    | 'landing';
   readonly label: MessageKey;
   readonly glyph: GlyphName;
   readonly tone: Tone;
   /** The `kind` values that belong here, of the base map or of the aid points archive. */
   readonly osmKinds: readonly string[];
+  /** Drawn outlined, as a place that is only ground (map/style/glyph-images.ts). */
+  readonly outlined?: boolean;
 }
 
 /** An aid point's kind, and the zoom it shows from: the more there are, the closer up. */
@@ -53,11 +56,12 @@ export const SERVICE_KINDS: readonly [ServiceKind, ...ServiceKind[]] = [
   },
   { id: 'fire', label: 'serviceFire', glyph: 'flame', tone: 'orange', osmKinds: ['fire_station'] },
   { id: 'police', label: 'servicePolice', glyph: 'shield', tone: 'blue', osmKinds: ['police'] },
+  // Blue, as emergency landing sites, which are only ground (AID_KINDS).
   {
     id: 'helipad',
     label: 'serviceHelipad',
     glyph: 'helipad',
-    tone: 'slate',
+    tone: 'blue',
     osmKinds: ['helipad'],
   },
   // Where a municipality usually sets up its emergency coordination centre.
@@ -88,11 +92,21 @@ export const CRITICAL_PLACES: readonly [ServiceKind, ...ServiceKind[]] = [
 export const CRITICAL_PLACES_MIN_ZOOM = 16;
 
 /**
- * The aid points of the server's archive (aid-points.ts), drawn with the services: defibrillators
- * from a town's zoom, as few and urgent; drinking water and fire hydrants, by the thousand in a
- * city, only close up.
+ * The aid points of the server's archive (aid-points.ts), drawn with the services: emergency
+ * landing sites, the fewest, and defibrillators from a town's zoom, as few and urgent; drinking
+ * water and fire hydrants, by the thousand in a city, only close up.
  */
 export const AID_KINDS: readonly [AidKind, ...AidKind[]] = [
+  // Ground marked for a helicopter to land in an emergency, often a field near a village.
+  {
+    id: 'landing',
+    label: 'serviceLandingSite',
+    glyph: 'helipad',
+    tone: 'blue',
+    osmKinds: ['landing_site'],
+    outlined: true,
+    minZoom: 12,
+  },
   {
     id: 'defibrillator',
     label: 'serviceDefibrillator',

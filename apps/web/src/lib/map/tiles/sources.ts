@@ -1,10 +1,10 @@
 // Where the map's tiles come from. The base vector map is our own PMTiles archive, and so are the
-// buildings, Overture Maps' (ADR-0161), and the aid points (ADR-0165), both built by the app's
-// server. The satellite
-// map is a Sentinel-2 mosaic from afar and the national orthophotos of Spain, Portugal and France
-// close up (ortho.ts, ADR-0023, ADR-0041). The topographic map's names of the terrain come from
-// IGN's vector map of Spain (ADR-0034). Elevation, for the relief, the contour lines and every
-// measure, comes from Mapterhorn (ADR-0037). Every source is read through the same protocol, which answers from the
+// buildings, Overture Maps' (ADR-0161), the aid points (ADR-0165) and the maps' landmarks
+// (ADR-0170), all built by the app's server. The satellite map is a Sentinel-2 mosaic from afar
+// and the national orthophotos of Spain, Portugal and France close up (ortho.ts, ADR-0023,
+// ADR-0041). The topographic map's names of the terrain come from IGN's vector map of Spain
+// (ADR-0034). Elevation, for the relief, the contour lines and every measure, comes from
+// Mapterhorn (ADR-0037). Every source is read through the same protocol, which answers from the
 // tiles downloaded for offline use first (protocol.ts).
 
 import { satelliteMosaic, type SatelliteMosaic } from '../../config.ts';
@@ -22,6 +22,7 @@ export const TILE_SOURCES = [
   'basemap',
   'buildings',
   'aid-points',
+  'landmarks',
   'ign-names',
   'ortho',
   'terrain',
@@ -57,8 +58,15 @@ export const BUILDINGS_ATTRIBUTION =
 export const AID_POINTS_MIN_ZOOM = 12;
 export const AID_POINTS_MAX_ZOOM = 14;
 
-/** OpenStreetMap's, under the ODbL. */
-export const AID_POINTS_ATTRIBUTION =
+/**
+ * The zooms of the landmarks archive (apps/server/src/maps/build-landmarks.ts): from a valley's,
+ * where power lines and peaks show; MapLibre enlarges its deepest tiles.
+ */
+export const LANDMARKS_MIN_ZOOM = 10;
+export const LANDMARKS_MAX_ZOOM = 14;
+
+/** The aid points and the landmarks are OpenStreetMap's, under the ODbL. */
+export const OPENSTREETMAP_ATTRIBUTION =
   '<a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap</a>';
 
 /**

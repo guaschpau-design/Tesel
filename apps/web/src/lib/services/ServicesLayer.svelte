@@ -1,7 +1,8 @@
 <!-- The public services of the base map (health, pharmacies, fire, police, helipads, town halls,
      fuel stations) as round icons with their names, and taps on them; on the urban map, close up,
      its critical places too (ADR-0155); and the aid points of the app's server (defibrillators,
-     drinking water, fire hydrants, ADR-0165), each from its own zoom. They come with the base map
+     drinking water, fire hydrants, ADR-0165; emergency landing sites, ADR-0170), each from its own
+     zoom. They come with the base map
      and with the server's archive, so they also work offline in downloaded areas. -->
 <script lang="ts">
   import type { LayerSpecification, Map as MapLibreMap, MapGeoJSONFeature } from 'maplibre-gl';
@@ -65,6 +66,7 @@
           glyph: GLYPHS[kind.glyph],
           colour: toneColor(kind.tone),
           shape: 'circle',
+          outlined: kind.outlined === true,
         });
       }
     },
@@ -77,11 +79,12 @@
   });
 
   /**
-   * The aid points of one kind. Only defibrillators carry their name: there are few, and a name
-   * says where it is; hydrants and fountains have none worth reading, and smaller icons.
+   * The aid points of one kind. Only defibrillators and landing sites carry their name: there are
+   * few, and a name says where it is; hydrants and fountains have none worth reading, and smaller
+   * icons.
    */
   function aidIcons(kind: AidKind): LayerSpecification {
-    const named = kind.id === 'defibrillator';
+    const named = kind.id === 'defibrillator' || kind.id === 'landing';
     return {
       id: aidLayerId(kind),
       type: 'symbol',

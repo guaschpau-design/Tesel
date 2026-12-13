@@ -8,8 +8,10 @@ describe('aid points', () => {
     expect(serviceKindOf('defibrillator')?.id).toBe('defibrillator');
     expect(serviceKindOf('fire_hydrant')?.id).toBe('hydrant');
     expect(serviceKindOf('drinking_water')?.id).toBe('water');
-    // Defibrillators from further out than the thousands of hydrants and fountains.
+    expect(serviceKindOf('landing_site')?.id).toBe('landing');
+    // Landing sites and defibrillators from further out than the thousands of hydrants and fountains.
     const zoom = (id: string) => AID_KINDS.find((kind) => kind.id === id)?.minZoom ?? 0;
+    expect(zoom('landing')).toBeLessThan(zoom('hydrant'));
     expect(zoom('defibrillator')).toBeLessThan(zoom('hydrant'));
   });
 
