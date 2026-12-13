@@ -50,7 +50,7 @@ export function formatArea(squareMetres: number, locale: string): string {
 }
 
 /** The eight compass points, from north clockwise; Spanish writes O for west. */
-const COMPASS: Readonly<Record<Locale, readonly string[]>> = {
+export const COMPASS: Readonly<Record<Locale, readonly string[]>> = {
   es: ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'],
   en: ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'],
 };

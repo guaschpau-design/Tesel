@@ -15,7 +15,7 @@ import { BUILDINGS_ATTRIBUTION, BUILDINGS_MAX_ZOOM, BUILDINGS_MIN_ZOOM } from '.
 
 export const BUILDINGS_SOURCE = 'buildings';
 /** The archive's layer (apps/server/src/maps/slim-buildings.ts). */
-const BUILDING_LAYER = 'building';
+export const BUILDING_LAYER = 'building';
 
 /** The base map's layer of buildings, which this one takes the place and the colours of. */
 const BASEMAP_BUILDINGS = 'buildings';

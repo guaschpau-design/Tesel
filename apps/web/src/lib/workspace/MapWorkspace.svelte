@@ -20,6 +20,7 @@
   import GroupNews from '../groups/GroupNews.svelte';
   import type { Locale, Translate } from '../i18n/index.ts';
   import { hasOwnSos } from '../incidents/incidents.ts';
+  import LookAround from '../look-around/LookAround.svelte';
   import SosAlarm from '../incidents/SosAlarm.svelte';
   import SosCall from '../incidents/SosCall.svelte';
   import { shownLayers } from '../map/layers.ts';
@@ -46,6 +47,7 @@
   import { deviceLocation } from '../position/device-location.svelte.ts';
   import { activity } from '../power/activity.svelte.ts';
   import { useEnergySaving } from '../power/energy-saving.svelte.ts';
+  import { compass } from '../position/compass.svelte.ts';
   import LocateButton from '../position/LocateButton.svelte';
   import PocketButton from '../power/PocketButton.svelte';
   import { HANDHELD } from '../platform.ts';
@@ -130,6 +132,9 @@
     ...(preferences.floods.value ? FLOODS_CREDITS : []),
   ]);
   let sosOpen = $state(false);
+  /** The camera view is open (look-around/, ADR-0171): on a phone or a tablet with a camera. */
+  let lookingAround = $state(false);
+  const canLookAround = HANDHELD && typeof navigator !== 'undefined' && 'mediaDevices' in navigator;
   useEnergySaving({
     // A computer has no pocket mode (ADR-0131).
     automatic: () => HANDHELD && preferences.energySaving.value,
@@ -313,6 +318,20 @@
   <CompassButton {t} {map} />
   <LocateButton {t} {map} />
   <GroundButton {t} {map} />
+  {#if canLookAround}
+    <button
+      class="look-around"
+      aria-label={t('lookAround')}
+      title={t('lookAround')}
+      onclick={() => {
+        // The iPhone asks for the compass only from a tap.
+        void compass.ask();
+        lookingAround = true;
+      }}
+    >
+      <Pictogram name="eye" size={18} />
+    </button>
+  {/if}
   <DeclutterButton {t} declutter={preferences.declutter} />
   <button
     aria-label={t('layers')}
@@ -350,3 +369,16 @@
   chatUnread={chatUnread.count}
   drawingOrMeasuring={tools.drawingOrMeasuring}
 />
+{#if lookingAround}
+  <LookAround {t} {locale} {map} {group} onclose={() => (lookingAround = false)} />
+{/if}
+
+<style>
+  /* Too low a screen for one column of controls (map/MapControl.svelte): looking around, which
+     wants the phone upright, gives its place to the rest. */
+  @media (orientation: landscape) and (max-height: 22rem) {
+    .look-around {
+      display: none;
+    }
+  }
+</style>

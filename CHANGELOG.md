@@ -203,6 +203,8 @@ The first version: a shared map for a group, over the internet and over MeshCore
 
 - The maps draw more of what matters in an emergency, OpenStreetMap's, built each week on the server and downloaded with each area: power lines with their towers and voltage, and telecommunication masts, on the three maps; peaks with their name and height on the topographic and tactical maps; emergency landing sites with the helipads in «Servicios»; dry riverbeds (ramblas, barrancos) in dashes and dots on the three maps, which the base map had stopped telling apart; and on the urban map, buildings tinted by their use (health, education, care homes, emergency services, industry) ([ADR-0170](docs/decisions/0170-landmarks-and-uses-on-the-maps.md)).
 
+- «Mirar alrededor» on the map, on phones and tablets: the camera's picture with the group's members where they are, the way guided, the nearest places that matter (hospitals, fire and police stations, helipads, defibrillators, peaks) and a heading tape over it; a call for help on top, with the way there; a tap guides there. It closes by lowering the phone ([ADR-0171](docs/decisions/0171-look-around-through-the-camera.md)).
+
 ### Known limits
 
 - Phones must keep the app open to share their position: no background position until the Android and iOS apps (ADR-0016). Alarm notifications reach a phone with the app in the background where the browser allows it.
