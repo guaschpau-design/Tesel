@@ -137,10 +137,13 @@ test('each map, chosen after the tactical one, shows its own layers, in degrees'
   // Bearings in degrees from true north again.
   await page.getByRole('button', { name: 'Mostrar mi ubicación' }).click();
   await expect(page.getByRole('button', { name: 'Dejar de mostrar mi ubicación' })).toBeVisible();
+  // Once the map is over this device, so that the point is north of it; it may still be zooming
+  // in, so the point may be metres or kilometres away.
+  await expect(page).toHaveURL(/#map=[\d.]+\/39\.4699\/-0\.3763$/);
   const canvas = page.locator('.maplibregl-canvas');
   const box = await canvas.boundingBox();
   if (box === null) throw new Error('no map');
   await canvas.click({ position: { x: box.width / 2, y: box.height / 2 - 150 } });
   const panel = page.getByRole('region', { name: 'Punto del mapa' });
-  await expect(panel.getByText(/^\d+ m · \d{3}° [NSEO]{1,2} desde ti$/)).toBeVisible();
+  await expect(panel.getByText(/^[\d,]+ k?m · (00\d|35\d)° N desde ti$/)).toBeVisible();
 });
