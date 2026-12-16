@@ -14,14 +14,14 @@
   },
   "dependencies": {
     "@fastify/static": "10.1.7",
-    "@fastify/websocket": "11.3.4",
+    "@fastify/websocket": "11.3.8",
     "@mapbox/vector-tile": "^3.0.0",
     "@maplibre/geojson-vt": "^6.3.0",
     "@maplibre/vt-pbf": "^4.3.3",
     "@tesel/core": "workspace:*",
     "@tesel/protocol": "workspace:*",
-    "fastify": "^5.12.7",
-    "pbf": "^5.1.2",
+    "fastify": "^5.12.8",
+    "pbf": "^5.2.1",
     "pmtiles": "^4.5.0",
     "ws": "^8.23.1"
   },
