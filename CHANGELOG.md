@@ -207,6 +207,8 @@ The first version: a shared map for a group, over the internet and over MeshCore
 
 - The weekly build of the map's landmarks and aid points no longer stops where OpenStreetMap is too dense to be asked for three degrees at once: that part is asked again in smaller pieces, and the log says what went wrong if it still fails ([ADR-0170](docs/decisions/0170-landmarks-and-uses-on-the-maps.md)).
 
+- The weekly build of the map's landmarks fits in the server's memory: it ran out of it a third of the way into Spain, so power lines, masts, peaks and dry riverbeds were missing from the maps ([ADR-0170](docs/decisions/0170-landmarks-and-uses-on-the-maps.md)).
+
 ### Known limits
 
 - Phones must keep the app open to share their position: no background position until the Android and iOS apps (ADR-0016). Alarm notifications reach a phone with the app in the background where the browser allows it.

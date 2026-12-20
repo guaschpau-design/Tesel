@@ -1,6 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { elementsOf, overpassElements, quarters, saidInstead } from './overpass.ts';
+import {
+  eachOverpassElement,
+  elementsOf,
+  overpassElements,
+  quarters,
+  saidInstead,
+} from './overpass.ts';
 
 const OUT_OF_MEMORY = `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html><html><head><title>OSM3S Response</title></head><body>
@@ -60,5 +66,23 @@ describe('asking Overpass', () => {
     );
     expect(asked).toContain('1.5000,1.5000,3.0000,3.0000');
     expect(progress).toHaveBeenLastCalledWith(1, 1, 4);
+  });
+
+  it('hands over an element on the edge of two cells once', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(new Response(node(7)))),
+    );
+    const taken: number[] = [];
+    const count = await eachOverpassElement(
+      [0, 0, 6, 3],
+      'test',
+      (cell) => cell,
+      (element) => taken.push(element.id),
+      () => undefined,
+      0,
+    );
+    expect(taken).toEqual([7]);
+    expect(count).toBe(1);
   });
 });

@@ -134,10 +134,46 @@ async function elementsIn(
   }
 }
 
+/** An element's place among all of OpenStreetMap's, as one number: a string each would cost more. */
+function keyOf(element: OverpassElement): number {
+  const kind = element.type === 'node' ? 0 : element.type === 'way' ? 1 : 2;
+  // Ids stay below 2^40: times three, still exact in a number.
+  return element.id * 3 + kind;
+}
+
 /**
- * Every element `query` finds in `bounds`, cell by cell, each once. `query` makes the request for
- * one cell, given as south, west, north, east; `progress` is told after each.
+ * Hands `take` every element `query` finds in `bounds`, cell by cell, each once, and keeps none:
+ * what is kept is `take`'s to choose, so that a country's elements need not all be in memory at
+ * once (the landmarks of Spain did not fit, ADR-0170). `query` makes the request for one cell,
+ * given as south, west, north, east; `progress` is told after each. Resolves to how many there were.
  */
+export async function eachOverpassElement(
+  bounds: Bounds,
+  purpose: string,
+  query: (cell: string) => string,
+  take: (element: OverpassElement) => void,
+  progress: (done: number, of: number, found: number) => void,
+  firstWaitMs = FIRST_WAIT_MS,
+): Promise<number> {
+  const seen = new Set<number>();
+  const all = cells(bounds);
+  const askFor = (cell: Bounds) => {
+    const area = overpassArea(cell);
+    return ask(query(area), area, purpose);
+  };
+  for (const [index, cell] of all.entries()) {
+    for (const element of await elementsIn(cell, 0, askFor, firstWaitMs)) {
+      const key = keyOf(element);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      take(element);
+    }
+    progress(index + 1, all.length, seen.size);
+  }
+  return seen.size;
+}
+
+/** Every element `query` finds in `bounds`, each once, all kept: for a few thousand at most. */
 export async function overpassElements(
   bounds: Bounds,
   purpose: string,
@@ -146,20 +182,13 @@ export async function overpassElements(
   firstWaitMs = FIRST_WAIT_MS,
 ): Promise<OverpassElement[]> {
   const found: OverpassElement[] = [];
-  const seen = new Set<string>();
-  const all = cells(bounds);
-  const askFor = (cell: Bounds) => {
-    const area = overpassArea(cell);
-    return ask(query(area), area, purpose);
-  };
-  for (const [index, cell] of all.entries()) {
-    for (const element of await elementsIn(cell, 0, askFor, firstWaitMs)) {
-      const key = `${element.type}/${String(element.id)}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      found.push(element);
-    }
-    progress(index + 1, all.length, found.length);
-  }
+  await eachOverpassElement(
+    bounds,
+    purpose,
+    query,
+    (element) => found.push(element),
+    progress,
+    firstWaitMs,
+  );
   return found;
 }

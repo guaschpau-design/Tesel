@@ -12,15 +12,20 @@
 //
 //   node apps/server/src/maps/build-landmarks.ts --bbox=WEST,SOUTH,EAST,NORTH --out=FILE
 //
-// They are asked of the Overpass API (overpass.ts).
+// They are asked of the Overpass API (overpass.ts). The area's landmarks do not fit in a build's
+// memory: each element is turned into its landmarks as it comes, and they are kept on disk until
+// the archive is cut (feature-spool.ts).
 
 import { parseArgs } from 'node:util';
 
-import type { Feature, FeatureCollection, Geometry, Position } from 'geojson';
+import { dirname } from 'node:path';
+
+import type { Feature, Geometry, Position } from 'geojson';
 
 import { parseBounds, type Bounds } from './area.ts';
-import { writeLayersArchive, type ArchiveLayer } from './geojson-archive.ts';
-import { overpassElements, type OverpassElement } from './overpass.ts';
+import { FeatureSpool, writeSpooledArchive } from './feature-spool.ts';
+import type { LayerInfo } from './geojson-archive.ts';
+import { eachOverpassElement, type OverpassElement } from './overpass.ts';
 
 /** The archive's layers, the zooms the app reads each at (map/style/landmarks.ts), and fields. */
 const LAYERS = {
@@ -30,7 +35,7 @@ const LAYERS = {
   peak: { minZoom: 10, maxZoom: 14, fields: { name: 'String', ele: 'Number' } },
   dry: { minZoom: 11, maxZoom: 14, fields: { name: 'String' } },
   care: { minZoom: 13, maxZoom: 14, fields: { name: 'String' } },
-} as const satisfies Record<string, Omit<ArchiveLayer, 'name' | 'features'>>;
+} as const satisfies Record<string, Omit<LayerInfo, 'name'>>;
 export type LandmarkLayer = keyof typeof LAYERS;
 
 const ATTRIBUTION =
@@ -131,42 +136,41 @@ export function landmarksOf(element: OverpassElement): [LandmarkLayer, Feature][
 }
 
 async function build(bounds: Bounds, out: string): Promise<void> {
-  const elements = await overpassElements(bounds, 'landmarks', query, (done, of, found) => {
-    process.stdout.write(`${String(done)}/${String(of)}: ${String(found)} elements\n`);
-  });
-  const byLayer: Record<LandmarkLayer, Feature[]> = {
-    power: [],
-    tower: [],
-    mast: [],
-    peak: [],
-    dry: [],
-    care: [],
+  const counts: Record<LandmarkLayer, number> = {
+    power: 0,
+    tower: 0,
+    mast: 0,
+    peak: 0,
+    dry: 0,
+    care: 0,
   };
-  for (const element of elements) {
-    for (const [layer, landmark] of landmarksOf(element)) byLayer[layer].push(landmark);
-  }
-  const counts = Object.fromEntries(
-    Object.entries(byLayer).map(([layer, features]) => [layer, features.length]),
-  );
-  const layers = Object.entries(LAYERS).map(([name, layer]): ArchiveLayer => {
-    const features: FeatureCollection = {
-      type: 'FeatureCollection',
-      features: byLayer[name as LandmarkLayer],
+  const spool = new FeatureSpool(dirname(out));
+  try {
+    const take = (element: OverpassElement) => {
+      for (const [layer, landmark] of landmarksOf(element)) {
+        counts[layer] += 1;
+        spool.add(layer, landmark);
+      }
     };
-    return { name, features, ...layer };
-  });
-  const tiles = await writeLayersArchive(out, layers, {
-    bounds,
-    metadata: {
-      name: 'Tesel landmarks',
-      description:
-        'Power lines and towers, telecommunication masts, peaks and care homes of OpenStreetMap',
-      attribution: ATTRIBUTION,
-      'tesel:counts': counts,
-      'tesel:built': new Date().toISOString(),
-    },
-  });
-  process.stdout.write(`Landmarks ready: ${JSON.stringify(counts)} in ${String(tiles)} tiles\n`);
+    await eachOverpassElement(bounds, 'landmarks', query, take, (done, of, found) => {
+      process.stdout.write(`${String(done)}/${String(of)}: ${String(found)} elements\n`);
+    });
+    const layers = Object.entries(LAYERS).map(([name, layer]): LayerInfo => ({ name, ...layer }));
+    const tiles = await writeSpooledArchive(out, layers, spool, {
+      bounds,
+      metadata: {
+        name: 'Tesel landmarks',
+        description:
+          'Power lines and towers, telecommunication masts, peaks, dry streams and care homes of OpenStreetMap',
+        attribution: ATTRIBUTION,
+        'tesel:counts': counts,
+        'tesel:built': new Date().toISOString(),
+      },
+    });
+    process.stdout.write(`Landmarks ready: ${JSON.stringify(counts)} in ${String(tiles)} tiles\n`);
+  } finally {
+    spool.remove();
+  }
 }
 
 async function main(): Promise<void> {

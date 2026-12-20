@@ -4,7 +4,8 @@
 // use. The features are cut into tiles by MapLibre's own tiler; only the tiles some feature
 // reaches are written. The tiler keeps every tile it cuts, so a country's power lines at street
 // zooms would not fit in a build's memory: each zoom is cut a block of the map at a time, with only
-// the features that reach the block.
+// the features that reach the block. An archive too big for memory keeps its features on disk, a
+// file per block, until they are cut (feature-spool.ts).
 
 import { gzipSync } from 'node:zlib';
 
@@ -20,7 +21,7 @@ const EXTENT = 4096;
 /** Beyond the tile's edge, in its units: lines and fills cut at the edge would show a seam. */
 const BUFFER = 64;
 /** The zoom of the blocks cut one at a time: some 150 km across, a thousand tiles at zoom 13. */
-const BLOCK_ZOOM = 8;
+export const BLOCK_ZOOM = 8;
 
 /** One layer of an archive: its features, and the zooms its tiles hold them at. */
 export interface ArchiveLayer {
@@ -32,6 +33,9 @@ export interface ArchiveLayer {
   readonly minZoom: number;
   readonly maxZoom: number;
 }
+
+/** A layer as an archive's metadata describes it, without its features. */
+export type LayerInfo = Omit<ArchiveLayer, 'features'>;
 
 /** What an archive says of itself. */
 export interface ArchiveInfo {
@@ -67,7 +71,11 @@ function parts(geometry: Geometry): { lines: Position[][]; areas: Position[][] }
  * and lines pass through, a long segment followed a tile at a time, and every tile of an area's
  * bounding box. A long line's bounding box would hold thousands of tiles it never crosses.
  */
-function reachedTiles(feature: Feature, z: number, into: Map<number, [number, number]>): void {
+export function reachedTiles(
+  feature: Feature,
+  z: number,
+  into: Map<number, [number, number]>,
+): void {
   const add = (lon: number, lat: number) => {
     const [x, y] = tileOf(lon, lat, z);
     into.set(zxyToTileId(z, x, y), [x, y]);
@@ -106,30 +114,26 @@ function reachedTiles(feature: Feature, z: number, into: Map<number, [number, nu
   }
 }
 
-/** A block of the map: its column and row, and the features of each layer that reach it. */
-interface Block {
+/** A block of the map: its column and row, and the features that reach it, by layer name. */
+export interface Block {
   readonly x: number;
   readonly y: number;
-  readonly features: Map<ArchiveLayer, Feature[]>;
+  readonly features: ReadonlyMap<string, Feature[]>;
 }
 
 /** The blocks at zoom `blockZoom` the layers' features reach, in the order of their tile IDs. */
 function blocksOf(layers: readonly ArchiveLayer[], blockZoom: number): Block[] {
-  const blocks = new Map<number, Block>();
+  const blocks = new Map<number, { x: number; y: number; features: Map<string, Feature[]> }>();
   for (const layer of layers) {
     for (const feature of layer.features.features) {
       const reached = new Map<number, [number, number]>();
       reachedTiles(feature, blockZoom, reached);
       for (const [id, [x, y]] of reached) {
-        const block: Block = blocks.get(id) ?? {
-          x,
-          y,
-          features: new Map<ArchiveLayer, Feature[]>(),
-        };
+        const block = blocks.get(id) ?? { x, y, features: new Map<string, Feature[]>() };
         blocks.set(id, block);
-        const features = block.features.get(layer) ?? [];
+        const features = block.features.get(layer.name) ?? [];
         features.push(feature);
-        block.features.set(layer, features);
+        block.features.set(layer.name, features);
       }
     }
   }
@@ -146,8 +150,8 @@ function* blockTiles(
   z: number,
   blockZoom: number,
 ): Generator<[number, Parameters<typeof fromGeojsonVt>[0]]> {
-  const cutters = [...block.features].map(([layer, features]) => ({
-    name: layer.name,
+  const cutters = [...block.features].map(([name, features]) => ({
+    name,
     index: new GeoJSONVT(
       { type: 'FeatureCollection', features },
       {
@@ -181,15 +185,33 @@ function* blockTiles(
 export async function writeLayersArchive(
   path: string,
   layers: readonly ArchiveLayer[],
+  info: ArchiveInfo,
+): Promise<number> {
+  return writeBlocksArchive(path, layers, info, (z, shown) => {
+    const kept = layers.filter((layer) => shown.has(layer.name));
+    return blocksOf(kept, Math.min(z, BLOCK_ZOOM));
+  });
+}
+
+/**
+ * Writes to `path` the tiles of the blocks `blocksAt` gives for each zoom, with the features of the
+ * layers shown at it, in the order of their tile IDs; resolves to how many tiles hold some feature.
+ */
+export async function writeBlocksArchive(
+  path: string,
+  layers: readonly LayerInfo[],
   { bounds, metadata }: ArchiveInfo,
+  blocksAt: (z: number, shown: ReadonlySet<string>) => Iterable<Block>,
 ): Promise<number> {
   const minZoom = Math.min(...layers.map((layer) => layer.minZoom));
   const maxZoom = Math.max(...layers.map((layer) => layer.maxZoom));
   const writer = await PmtilesWriter.create(path);
   for (let z = minZoom; z <= maxZoom; z++) {
-    const shown = layers.filter((layer) => layer.minZoom <= z && z <= layer.maxZoom);
+    const shown = new Set(
+      layers.filter((layer) => layer.minZoom <= z && z <= layer.maxZoom).map(({ name }) => name),
+    );
     const blockZoom = Math.min(z, BLOCK_ZOOM);
-    for (const block of blocksOf(shown, blockZoom)) {
+    for (const block of blocksAt(z, shown)) {
       for (const [id, tile] of blockTiles(block, z, blockZoom)) {
         await writer.add(id, gzipSync(fromGeojsonVt(tile, { version: 2, extent: EXTENT })));
       }
