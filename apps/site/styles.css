@@ -458,14 +458,6 @@ section.paper + section.paper > .wrap {
   max-width: 52ch;
 }
 
-/* With no headline, the opening line takes its place. */
-.section-head.untitled p:not(.eyebrow) {
-  font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.6rem);
-  line-height: 1.4;
-  color: var(--paper-text);
-  max-width: 44ch;
-}
-
 .ink .section-head p:not(.eyebrow) {
   color: var(--ink-muted);
 }
@@ -560,8 +552,8 @@ section.paper + section.paper > .wrap {
 
 .facts {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem 3rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem 2rem;
   margin: 3rem 0 0;
   padding: 2rem 0 0;
   list-style: none;
@@ -661,39 +653,10 @@ section.paper + section.paper > .wrap {
   }
 }
 
-/* Privacy: four plain statements */
-
-.principles {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 2rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.principles li {
-  padding-top: 1rem;
-  border-top: 2px solid var(--paper-text);
-}
-
-.principles h3 {
-  margin-bottom: 0.4rem;
-}
-
-.principles p {
-  margin: 0;
-  color: var(--paper-muted);
-}
-
-.principles + .aside {
-  margin: 2.5rem 0 0;
-  color: var(--paper-muted);
-}
-
 /* When to call 112 instead: the one notice on the page that must not be missed. */
-.principles + .aside.emergency {
+.emergency {
   max-width: 40rem;
+  margin: 0;
   padding: 1.1rem 1.4rem;
   font-size: 1.25rem;
   line-height: 1.4;
@@ -704,18 +667,6 @@ section.paper + section.paper > .wrap {
 
 .emergency strong {
   color: var(--alert);
-}
-
-@media (max-width: 60rem) {
-  .principles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 34rem) {
-  .principles {
-    grid-template-columns: 1fr;
-  }
 }
 
 /* Questions */

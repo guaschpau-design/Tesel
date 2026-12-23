@@ -1,6 +1,6 @@
 # 0088. The home page: situational awareness, and the radio as a second way
 
-- Status: Accepted, amended by [0142](0142-what-tesel-does-first.md) (what Tesel does comes before the communications, under a new heading)
+- Status: Accepted, amended by [0142](0142-what-tesel-does-first.md) (what Tesel does comes before the communications, under a new heading) and [0172](0172-say-each-thing-once-on-the-home-page.md) (shorter texts, without "Why Tesel")
 - Date: 2026-11-01
 
 ## Context

@@ -1,6 +1,6 @@
 # 0142. The home page says what Tesel does before how it stays connected, in professional words
 
-- Status: Accepted
+- Status: Accepted, amended by [0172](0172-say-each-thing-once-on-the-home-page.md) (the principles are gone and what Tesel does has a plainer heading)
 - Date: 2026-11-18
 
 ## Context
